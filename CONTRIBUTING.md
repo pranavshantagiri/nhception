@@ -6,7 +6,7 @@ You don't need to code.
 
 [Open an issue](https://github.com/pranavshantagiri/nhce-campus/issues/new) with any of these:
 
-- **Something's wrong.** "Bose Block has 6 floors", "the gate is further left".
+- **Something's wrong.** "Hemu Kalani Block has 6 floors", "the gate is further left".
 - **Photos** of a block's outside, with its name. Take them yourself, from places you're allowed to be, without people's faces or number plates.
 - **A mini game or scene idea** that fits one college day.
 
@@ -19,13 +19,15 @@ You can also fix the map at [openstreetmap.org](https://www.openstreetmap.org/wa
 3. Run `npm run check` and `npm run build`, and play the part you changed.
 4. Open a pull request saying what changed, with a screenshot if it's visible.
 
+Every pull request is checked once: it has to pass the automatic check, fit [DESIGN.md](DESIGN.md) and be safe to run. If it does, it goes in. You don't need to be added to the repo to contribute.
+
 Good first changes:
 
 | Change | Where |
 |---|---|
-| Real floor counts | `FLOORS` in `bake.mjs`, then `npm run bake` |
+| Block names, floor counts and wall style | `KNOWN` in `bake.mjs`, then `npm run bake` |
 | Funnier lines | `CUTS` in `src/story.js` |
-| Block colours | `COLOUR` in `src/world.js` |
+| How walls look | `faces` in `src/world.js` |
 | Vehicle handling | `VEHICLES` in `src/drive.js` |
 
 For something big, such as a new mini game, open an issue first so nobody wastes work. Read [DESIGN.md](DESIGN.md) for what fits.

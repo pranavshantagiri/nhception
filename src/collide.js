@@ -19,8 +19,22 @@ export function nearest([x, z], poly) {
   return best
 }
 
-// b.box is [west, north, east, south], made in bake.mjs.
+// b.box is [west, north, east, south].
 export const close = ([x, z], b, gap) => x > b.box[0] - gap && z > b.box[1] - gap && x < b.box[2] + gap && z < b.box[3] + gap
+
+const block = (p, h) => {
+  const x = p.map(q => q[0]), z = p.map(q => q[1])
+  return { p, h, box: [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)] }
+}
+// Everything you can bump into: buildings, the campus wall and tree trunks.
+export const solids = world => [
+  ...world.buildings.map(b => ({ ...b, ...block(b.p, b.h) })),
+  ...world.walls.map(([[ax, az], [bx, bz]]) => {
+    const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len * 0.15, nz = (bx - ax) / len * 0.15
+    return block([[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]], 2)
+  }),
+  ...world.trees.map(([x, z]) => block([[x - 0.25, z - 0.25], [x + 0.25, z - 0.25], [x + 0.25, z + 0.25], [x - 0.25, z + 0.25]], 3)),
+]
 
 export const RADIUS = 0.5
 

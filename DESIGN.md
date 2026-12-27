@@ -16,7 +16,7 @@ Every feature has to belong to that day. If it can't be a scene, a trip or a gam
 ## The day
 
 1. **8:52 AM, late.** Run from the gate to Subhash Chandra Bose Block.
-2. **12:55 PM, gaadi.** Kabir has three food orders and a scooter. Collect from Fidelis Food Court and deliver around campus.
+2. **12:55 PM, gaadi.** Kabir has three food orders and a scooter. Collect from Munch and deliver around campus.
 3. **Afternoon, the bet.** Meera says you can't shoot. Three out of five.
 4. **5:40 PM, last over.** Dev needs twelve off six.
 
@@ -24,7 +24,7 @@ Kabir, Meera, Dev and Anna are made up. Never base a character on a real student
 
 ## Plan
 
-**1. Make it look like our college.** Real floor counts, colours and fronts for the main blocks, the gate, the canteen, trees and the campus wall. This comes first: recognition is why anyone will share it.
+**1. Make it look like our college.** The main blocks, temple, sign, lawns and wall are in. Next: the real gate, the hostels' fronts and heights, and the exact spot of Munch. This comes first: recognition is why anyone will share it.
 
 **2. Make it feel alive.** Sound (engine, crowd, bat on ball), students walking about, ring road traffic, and a better character model.
 
@@ -37,7 +37,7 @@ Kabir, Meera, Dev and Anna are made up. Never base a character on a real student
 ## Rules
 
 - It must run well on an ordinary phone.
-- Unlabelled guesses don't stay. If something isn't checked against the real campus, say so.
+- Say what's a guess. The README lists what hasn't been checked against the real campus.
 - Every story place must be reachable, and every camera must have a clear view. `npm run check` proves both.
 
 ## Where things are

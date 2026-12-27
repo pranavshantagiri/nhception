@@ -3,9 +3,9 @@
 // and that no camera shot is inside or behind a building.
 
 export const GATE = [-52.14, -143.76]
-export const CLASS = [-22, 1]
+export const CLASS = [-21, 28.3] // the entrance, in the inner corner of the L
 export const PARKING = [-31, -80]
-export const FOOD_COURT = [134, -52]
+export const MUNCH = [115.5, 70]
 export const GROUND = [40, -48]
 // The hoop, and the direction from the hoop towards the shooter.
 export const HOOP = { at: [94, 13], out: [-0.86, -0.51] }
@@ -15,15 +15,15 @@ export const PEOPLE = {
   Kabir: { at: [-31, -84], face: PARKING, shirt: 0xe0a526 },
   Meera: { at: [COURT[0] - 1.5, COURT[1] + 2.5], face: COURT, shirt: 0x7a3fa0 },
   Dev: { at: [43, -50], face: GROUND, shirt: 0xf2f2f2 },
-  Anna: { at: [134, -48], face: FOOD_COURT, shirt: 0x3c7a4e },
+  Anna: { at: [115.5, 72.8], face: MUNCH, shirt: 0x3c7a4e },
 }
 
 export const FOOD = {
   limit: 170,
-  pickup: { at: FOOD_COURT, name: 'Fidelis Food Court' },
+  pickup: { at: MUNCH, name: 'Munch' },
   drops: [
-    { at: [70, 46], name: 'SBS hostel' },
-    { at: [26, 88], name: 'the library' },
+    { at: [87, -86], name: 'Rani Chennamma Block' },
+    { at: [68, 50], name: 'Shaheed Bhagat Singh Block' },
     { at: [-68, 112], name: 'Hemu Kalani Block' },
   ],
 }
@@ -46,11 +46,11 @@ export const CUTS = {
     ],
   },
   late: {
-    you: CLASS, face: [-22, 20], light: 'morning',
+    you: CLASS, face: [-13.5, 32.7], light: 'morning',
     shots: [
-      { from: [-15, 2.6, -8], to: [-17, 2.2, -5], look: youAt(CLASS), say: ['Professor', 'Nice of you to join us.'] },
-      { from: [-26, 1.8, -3], to: [-25, 1.7, -2.4], look: youAt(CLASS, 1.5), say: ['You', 'Sorry sir. Traffic.'] },
-      { from: [-15, 2.6, -8], to: [-14, 2.8, -9], look: youAt(CLASS), say: ['Professor', 'You live in the hostel.'] },
+      { from: [-16.2, 2.5, 30.8], to: [-16.8, 2.2, 30.5], look: youAt(CLASS), say: ['Professor', 'Nice of you to join us.'] },
+      { from: [-19, 1.8, 26.4], to: [-19.3, 1.7, 26.8], look: youAt(CLASS, 1.5), say: ['You', 'Sorry sir. Traffic.'] },
+      { from: [-16.8, 2.2, 30.5], to: [-16.2, 2.6, 30.8], look: youAt(CLASS), say: ['Professor', 'You live in the hostel.'] },
       { from: [-75, 45, -45], to: [-60, 32, -55], look: youAt(PARKING, 0), light: 'noon', say: ['', 'Four hours later. 12:55 PM.'] },
       { from: [-26, 2.4, -78], to: [-27, 2, -80], look: youAt(PEOPLE.Kabir.at), say: ['Kabir, on the phone', 'Come to bike parking. Food emergency.'] },
     ],
@@ -58,7 +58,7 @@ export const CUTS = {
   gaadi: {
     you: PARKING, face: PEOPLE.Kabir.at, light: 'noon',
     shots: [
-      { from: [-26, 2.2, -79], to: [-26.6, 2, -80], look: [-31, 1.4, -82], say: ['Kabir', 'Three orders. One scooter. Zero patience.'] },
+      { from: [-26, 2.2, -79], to: [-26.6, 2, -80], look: [-31, 1.4, -82], say: ['Kabir', 'Three orders from Munch. One scooter. Zero patience.'] },
       { from: [-28.5, 1.8, -83.5], to: [-29, 1.7, -83], look: youAt(PARKING, 1.5), say: ['You', 'Since when do you run a delivery service?'] },
       { from: [-33.5, 1.8, -80.5], to: [-33, 1.7, -81], look: youAt(PEOPLE.Kabir.at, 1.5), say: ['Kabir', 'Since ten minutes ago.'] },
       { from: [-31, 1.4, -74.5], to: [-31.5, 1.2, -75.5], look: [-34.5, 0.7, -78], say: ['Kabir', "Take my gaadi. And don't spill the biryani."] },
@@ -105,7 +105,7 @@ export const CUTS = {
 // Played in order. `from` is where you restart after failing or coming back later.
 export const STEPS = [
   { cut: 'gate' },
-  { go: CLASS, from: GATE, limit: 45, text: 'Get to Subhash Chandra Bose Block before nine' },
+  { go: CLASS, from: GATE, limit: 55, text: 'Get to Bose Block before nine' },
   { cut: 'late' },
   { go: PARKING, from: CLASS, text: 'Meet Kabir at bike parking' },
   { cut: 'gaadi' },

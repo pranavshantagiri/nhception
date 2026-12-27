@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { inside, nearest, travel } from './collide.js'
+import { inside, nearest, solids, travel } from './collide.js'
 import { cutscene } from './cutscene.js'
 import { drive, VEHICLES } from './drive.js'
 import * as games from './games.js'
@@ -65,7 +65,8 @@ const facing = (from, to) => Math.atan2(from[0] - to[0], from[1] - to[1])
 function start(world) {
   const { meshes, labels } = buildWorld(scene, world)
   const places = [...world.buildings, ...world.pitches].filter(p => p.name)
-  const go = (from, dx, dz) => travel(from, dx, dz, world.buildings)
+  const solid = solids(world)
+  const go = (from, dx, dz) => travel(from, dx, dz, solid)
 
   const you = person()
   scene.add(you)
@@ -199,7 +200,7 @@ function start(world) {
   }
 
   function ride(dt, input) {
-    const hit = drive(riding, { gas: -input.y, steer: -input.x, brake: input.hold }, dt, world.buildings)
+    const hit = drive(riding, { gas: -input.y, steer: -input.x, brake: input.hold }, dt, solid)
     if (hit > 4) {
       ui.toast('Crash!')
       if (food?.i) food.care = Math.max(0, food.care - Math.round(hit * 2.5))
@@ -274,11 +275,13 @@ function start(world) {
   pen.fillStyle = '#a9a88f'; pen.fillRect(0, 0, 1400, 1400)
   pen.setTransform(2, 0, 0, 2, 700, 700)
   const trace = p => { pen.beginPath(); p.forEach(q => pen.lineTo(...q)) }
-  trace(world.campus); pen.fillStyle = '#9db07c'; pen.fill()
-  for (const p of world.pitches) { trace(p.p); pen.fillStyle = '#c2a878'; pen.fill() }
+  trace(world.campus); pen.fillStyle = '#86a85a'; pen.fill()
+  for (const p of world.pitches) { trace(p.p); pen.fillStyle = '#c98f55'; pen.fill() }
+  pen.strokeStyle = '#6b5b4b'; pen.lineWidth = 1
+  for (const w of world.walls) { trace(w); pen.stroke() }
   pen.lineCap = pen.lineJoin = 'round'
   for (const r of world.roads) { trace(r.p); pen.strokeStyle = '#5f6468'; pen.lineWidth = r.w; pen.stroke() }
-  for (const b of world.buildings) { trace(b.p); pen.fillStyle = b.onCampus ? '#b0683f' : '#dde1e2'; pen.fill() }
+  for (const b of world.buildings) { trace(b.p); pen.fillStyle = b.onCampus ? '#fbfaf6' : '#c4c8c6'; pen.fill() }
   const mini = $('map').getContext('2d')
   function drawMap(target) {
     mini.drawImage(sheet, 700 + pos[0] * 2 - 180, 700 + pos[1] * 2 - 180, 360, 360, 0, 0, 280, 280)
@@ -351,7 +354,7 @@ function start(world) {
       } else play(dt, input)
     }
     if (cut || game) beacon.visible = false
-    for (const l of labels) l.visible = !cut && !game
+    for (const l of labels) l.visible = !cut && !game && l.position.distanceTo(camera.position) > 45
     $('map').hidden = !!game
     if (cut) { you.position.set(pos[0], 0.1, pos[1]); pose(you, {}) }
     for (const v of vehicles) {
@@ -374,7 +377,7 @@ function start(world) {
   camera.lookAt(0, 0, 0)
   menu('NHCE Campus Walk')
   // For automated play-throughs, only while developing.
-  if (import.meta.env.DEV) window.campus = { begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, speed, y }), move: p => { pos = p; if (riding) riding.pos = p } }
+  if (import.meta.env.DEV) window.campus = { view(from, to) { camera.position.set(...from); camera.lookAt(...to); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85) }, begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, speed, y }), move: p => { pos = p; if (riding) riding.pos = p } }
 }
 
 fetch('world.json')

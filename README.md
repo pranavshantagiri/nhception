@@ -4,7 +4,9 @@ One Monday at New Horizon College of Engineering, playable in your browser. Get 
 
 ![The campus from above](docs/campus.png)
 
-It works on laptops and phones. The campus layout comes from OpenStreetMap. This is an early version: positions and names are real map data, but building heights, colours and windows are guesses. **If you study here, you can help fix that.** See [CONTRIBUTING.md](CONTRIBUTING.md).
+It works on laptops and phones. Block outlines come from OpenStreetMap, and the main landmarks are modelled after photos: Bose Block and its big sign, Shivaji Block's metal towers, the temple, Patel Block and its court, and Munch.
+
+**Still guesses:** the gate, hostel heights, where trees stand, and the exact spot of Munch. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Play
 
@@ -40,6 +42,8 @@ Open the address it prints. To play on a phone on the same Wi-Fi, use the "Netwo
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL](https://opendatacommons.org/licenses/odbl/). That covers `data/osm.json` and `public/world.json`. The code is under the [MIT licence](LICENSE). Inspired by [PES Around](https://github.com/sabique-islam/pesaround); no code or models are taken from it.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL](https://opendatacommons.org/licenses/odbl/). That covers `data/osm.json` and `public/world.json`. The code is under the [MIT licence](LICENSE). Two photos by Adarshjnavale on Wikimedia Commons ([one](https://commons.wikimedia.org/wiki/File:NHCE_Campus.jpg), [two](https://commons.wikimedia.org/wiki/File:NHCE_Campus_pic_2.jpg), CC BY-SA 4.0) and pictures on the college website were looked at to model the buildings. None are included here.
+
+Inspired by [PES Around](https://github.com/sabique-islam/pesaround); no code or models are taken from it.
 
 This is an unofficial student project. It is not affiliated with or endorsed by New Horizon College of Engineering. The characters are fictional.

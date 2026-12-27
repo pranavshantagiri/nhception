@@ -1,8 +1,8 @@
 # Direction
 
-**One college day, told as a story you can ride through.**
+**One college week, told one short day at a time, that you can ride through.**
 
-Every feature has to belong to that day. If it can't be a scene, a trip or a game between 8:52 AM and sunset, it doesn't go in. That's how the game stays small enough to finish.
+Every feature has to belong to one of those days. If it can't be a scene, a trip or a game in [the story](STORY.md), it doesn't go in. That's how the game stays small enough to finish.
 
 ## The four parts
 
@@ -13,14 +13,11 @@ Every feature has to belong to that day. If it can't be a scene, a trip or a gam
 | Cutscenes | Give each trip a reason, and a joke | Eight scenes. Tap to move on, or skip |
 | Mini games | The thing people replay and argue about | Food run, basketball, cricket |
 
-## The day
+## The story
 
-1. **8:52 AM, late.** Run from the gate to Subhash Chandra Bose Block.
-2. **12:55 PM, gaadi.** Kabir has three food orders and a scooter. Collect from Munch and deliver around campus.
-3. **Afternoon, the bet.** Meera says you can't shoot. Three out of five.
-4. **5:40 PM, last over.** Dev needs twelve off six.
+You have 71% attendance and need 75% by Friday. Monday is built. The whole week, with scenes, characters and rules, is in [STORY.md](STORY.md).
 
-Kabir, Meera, Dev and Anna are made up. Never base a character on a real student or teacher.
+The characters are made up. Never base one on a real student or teacher. A real public person may appear only if they've agreed, which is how the After Dark mode works.
 
 ## Plan
 
@@ -30,7 +27,9 @@ Kabir, Meera, Dev and Anna are made up. Never base a character on a real student
 
 **3. Make people compete.** A daily food run route, and a score to share with friends.
 
-**4. Tuesday.** A second day with new games, picked from ideas people send in. Fest day is the obvious one.
+**4. The rest of the week.** Tuesday to Friday, and the After Dark night mode.
+
+Each part is split into tasks: [start here](https://github.com/pranavshantagiri/nhception/issues/37).
 
 **Not planned:** multiplayer, walk-in interiors for every floor, or other colleges, until the first three are done.
 

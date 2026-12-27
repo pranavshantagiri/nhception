@@ -38,7 +38,10 @@ Open the address it prints. To play on a phone on the same Wi-Fi, use the "Netwo
 
 ## What's next
 
-[DESIGN.md](DESIGN.md) has the direction and the plan.
+**Want to help? [Pick a task](https://github.com/pranavshantagiri/nhception/issues/37).** There are 36, and many need no code.
+
+- [STORY.md](STORY.md): the whole week, from Monday to fest night, and a bonus night mode
+- [DESIGN.md](DESIGN.md): the direction and the plan
 
 ## Credits
 

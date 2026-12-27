@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="One day at New Horizon College of Engineering, playable in your browser. An unofficial student project.">
+<link rel="icon" href="data:,">
+<title>NHCE Campus Walk</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe0ea; font: 16px/1.4 system-ui, sans-serif; color: #fff; user-select: none; -webkit-user-select: none }
+  [hidden] { display: none !important }
+  canvas { display: block; touch-action: none }
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 1px 4px #000b }
+  #top { top: max(14px, env(safe-area-inset-top)); left: 16px; right: 170px }
+  #objective { font-size: 18px; font-weight: 650 }
+  #clock { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums }
+  #place { font-size: 14px; opacity: .9 }
+  #map { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 140px; height: 140px; border-radius: 12px; border: 2px solid #fffc; pointer-events: none }
+  #stamina { bottom: 18px; left: 50%; width: 180px; height: 6px; margin-left: -90px; border-radius: 3px; background: #0006 }
+  #stamina i { display: block; height: 100%; border-radius: 3px; background: #ffd24a }
+  #prompt { bottom: 40px; left: 0; right: 0; text-align: center; font-weight: 600 }
+  #toast { top: 30%; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 750; transition: opacity .4s; opacity: 0 }
+  #meter { bottom: 78px; left: 50%; width: 260px; height: 18px; margin-left: -130px; border-radius: 9px; background: #0008; overflow: hidden }
+  #meter b { position: absolute; top: 0; bottom: 0; background: #48c774 }
+  #meter i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff }
+  #bars { position: fixed; inset: 0; pointer-events: none; border: solid #0b0f12; border-width: 9vh 0 17vh }
+  #caption { bottom: 3vh; left: 6vw; right: 6vw; height: 11vh; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: clamp(16px, 2.4vh, 22px) }
+  #who { font-size: .8em; font-weight: 700; color: #ffd24a }
+  button { font: inherit; font-weight: 650; color: #17242c; background: #ffd24a; border: 0; border-radius: 10px; padding: 12px 20px; min-height: 44px; cursor: pointer }
+  button.quiet { background: #fff2; color: #fff }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+  #skip { position: fixed; top: max(1vh, env(safe-area-inset-top)); right: 14px; padding: 6px 16px }
+  #pause { position: fixed; top: 164px; right: 14px; padding: 6px 14px; background: #17242cb0; color: #fff }
+  .touch { position: fixed; right: 20px; width: 84px; height: 84px; padding: 0; border-radius: 50%; background: #17242cb0; color: #fff; touch-action: none }
+  #act { bottom: 40px } #use { bottom: 140px }
+  @media (pointer: fine) { .touch { display: none } }
+  @media (pointer: coarse) { #prompt { right: 120px; left: 16px; text-align: left; bottom: 200px } #stamina { bottom: 14px } #meter { left: 16px; margin: 0; width: calc(100vw - 150px); max-width: 260px } }
+  #stick { position: fixed; width: 110px; height: 110px; margin: -55px; border-radius: 50%; background: #fff3; border: 2px solid #fff9; pointer-events: none }
+  #stick i { position: absolute; left: 33px; top: 33px; width: 44px; height: 44px; border-radius: 50%; background: #fffc }
+  #panel { position: fixed; inset: 0; display: flex; align-items: flex-end; background: linear-gradient(#0b0f1200 20%, #0b0f12e0) }
+  #panel > div { padding: 0 max(24px, 6vw) max(36px, 7vh); max-width: 620px }
+  #panel h1 { font-size: clamp(34px, 7vw, 64px); line-height: 1; margin: 0 0 12px }
+  #panel p { margin: 0 0 20px; white-space: pre-line }
+  #buttons { display: flex; flex-wrap: wrap; gap: 10px }
+  #credit { position: fixed; right: 8px; bottom: 4px; font-size: 11px; text-shadow: 0 1px 3px #000 }
+  #credit a { color: inherit }
+</style>
+<div id="hud">
+  <div id="top" class="hud"><div id="objective" role="status"></div><div id="clock"></div><div id="place"></div></div>
+  <canvas id="map" width="280" height="280" aria-hidden="true"></canvas>
+  <div id="stamina" class="hud"><i></i></div>
+  <div id="prompt" class="hud"></div>
+  <div id="meter" class="hud" hidden><b></b><i></i></div>
+  <button id="use" class="touch">Use</button>
+  <button id="act" class="touch">Jump</button>
+  <button id="pause">Menu</button>
+</div>
+<div id="toast" class="hud" role="status"></div>
+<div id="cut" hidden>
+  <div id="bars"></div>
+  <div id="caption" class="hud" aria-live="polite"><span id="who"></span><span id="line"></span></div>
+  <button id="skip" class="quiet">Skip</button>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="panel"><div><h1 id="title">Loading</h1><p id="text">Getting the campus ready.</p><div id="buttons"></div></div></div>
+<div id="credit">Unofficial. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
+<script type="module" src="/src/main.js"></script>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "nhce-campus",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20.19" },
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "bake": "node bake.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

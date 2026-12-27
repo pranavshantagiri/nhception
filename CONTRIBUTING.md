@@ -1,0 +1,36 @@
+# Help build it
+
+You don't need to code.
+
+## Without code
+
+[Open an issue](https://github.com/pranavshantagiri/nhce-campus/issues/new) with any of these:
+
+- **Something's wrong.** "Bose Block has 6 floors", "the gate is further left".
+- **Photos** of a block's outside, with its name. Take them yourself, from places you're allowed to be, without people's faces or number plates.
+- **A mini game or scene idea** that fits one college day.
+
+You can also fix the map at [openstreetmap.org](https://www.openstreetmap.org/way/672512845). Please don't copy from Google Maps, as its licence doesn't allow it.
+
+## With code
+
+1. Fork the repo and make a branch.
+2. Make one change at a time.
+3. Run `npm run check` and `npm run build`, and play the part you changed.
+4. Open a pull request saying what changed, with a screenshot if it's visible.
+
+Good first changes:
+
+| Change | Where |
+|---|---|
+| Real floor counts | `FLOORS` in `bake.mjs`, then `npm run bake` |
+| Funnier lines | `CUTS` in `src/story.js` |
+| Block colours | `COLOUR` in `src/world.js` |
+| Vehicle handling | `VEHICLES` in `src/drive.js` |
+
+For something big, such as a new mini game, open an issue first so nobody wastes work. Read [DESIGN.md](DESIGN.md) for what fits.
+
+## Please don't
+
+- Put real students or teachers in the game, or make fun of anyone.
+- Add the college logo, or models and music you don't have the rights to.

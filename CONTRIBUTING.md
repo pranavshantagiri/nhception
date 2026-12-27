@@ -2,7 +2,7 @@
 
 You don't need to code.
 
-**[Start here: pick a task](https://github.com/pranavshantagiri/nhception/issues/37).** Comment "I'll take this" on the one you want and start. If a task goes quiet for a week, anyone can pick it up.
+**[Start here: pick a task](https://github.com/pranavshantagiri/nhception/issues/37).** Comment "I'll take this" with your name, branch and year on the one you want, and start. Please don't post your USN or phone number, because this repo is public. If a task goes quiet for a week, anyone can pick it up.
 
 ## Without code
 

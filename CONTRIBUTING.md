@@ -19,7 +19,7 @@ You can also fix the map at [openstreetmap.org](https://www.openstreetmap.org/wa
 3. Run `npm run check` and `npm run build`, and play the part you changed.
 4. Open a pull request saying what changed, with a screenshot if it's visible.
 
-Every pull request is checked once: it has to pass the automatic check, fit [DESIGN.md](DESIGN.md) and be safe to run. If it does, it goes in. You don't need to be added to the repo to contribute.
+Everyone is welcome, and you don't need to be added to the repo. Each pull request has to pass the automatic check, fit [DESIGN.md](DESIGN.md) and be safe to run. Pranav approves what goes in.
 
 Good first changes:
 

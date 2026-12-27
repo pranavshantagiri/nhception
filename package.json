@@ -1,5 +1,5 @@
 {
-  "name": "nhce-campus",
+  "name": "nhception",
   "private": true,
   "license": "MIT",
   "engines": { "node": ">=20.19" },

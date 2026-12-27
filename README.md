@@ -1,4 +1,4 @@
-# NHCE Campus Walk
+# NHCEption
 
 One Monday at New Horizon College of Engineering, playable in your browser. Get to class before nine, borrow a gaadi, feed the hostel, win the over.
 
@@ -13,8 +13,8 @@ It works on laptops and phones. Block outlines come from OpenStreetMap, and the 
 You need [Node.js](https://nodejs.org) 20.19 or newer.
 
 ```sh
-git clone https://github.com/pranavshantagiri/nhce-campus.git
-cd nhce-campus
+git clone https://github.com/pranavshantagiri/nhception.git
+cd nhception
 npm install
 npm run dev
 ```

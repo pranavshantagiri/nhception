@@ -4,7 +4,7 @@ You don't need to code.
 
 ## Without code
 
-[Open an issue](https://github.com/pranavshantagiri/nhce-campus/issues/new) with any of these:
+[Open an issue](https://github.com/pranavshantagiri/nhception/issues/new) with any of these:
 
 - **Something's wrong.** "Hemu Kalani Block has 6 floors", "the gate is further left".
 - **Photos** of a block's outside, with its name. Take them yourself, from places you're allowed to be, without people's faces or number plates.

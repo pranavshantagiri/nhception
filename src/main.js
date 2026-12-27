@@ -375,7 +375,7 @@ function start(world) {
 
   camera.position.set(-130, 75, -190)
   camera.lookAt(0, 0, 0)
-  menu('NHCE Campus Walk')
+  menu('NHCEption')
   // For automated play-throughs, only while developing.
   if (import.meta.env.DEV) window.campus = { view(from, to) { camera.position.set(...from); camera.lookAt(...to); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85) }, begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, speed, y }), move: p => { pos = p; if (riding) riding.pos = p } }
 }

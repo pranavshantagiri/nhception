@@ -1,13 +1,16 @@
 import * as THREE from 'three'
 import { inside, nearest, solids, travel } from './collide.js'
+import { crowd } from './crowd.js'
 import { cutscene } from './cutscene.js'
 import { drive, VEHICLES } from './drive.js'
 import * as games from './games.js'
 import { listen, read } from './input.js'
 import { buildRoom } from './indoors.js'
 import { person, pose, vehicle } from './models.js'
+import { MODES } from './modes.js'
+import { navigator } from './nav.js'
 import { DOOR, inDoor, ROOMS, spawn } from './rooms.js'
-import { COURT, CUTS, FOOD, GATE, GROUND, PARKING, PEOPLE, STEPS, VEHICLE_SPOTS } from './story.js'
+import { CLASS, COURT, CUTS, FOOD, GATE, GROUND, PARKING, PEOPLE, STEPS, VEHICLE_SPOTS } from './story.js'
 import { ui } from './ui.js'
 import { buildWorld, LIGHT } from './world.js'
 
@@ -25,7 +28,9 @@ const scene = new THREE.Scene()
 scene.background = new THREE.Color()
 scene.fog = new THREE.Fog(0, 180, 560)
 const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 800)
-scene.add(new THREE.HemisphereLight(0xdfeeff, 0x8a7a5c, 1.6))
+const fill = new THREE.HemisphereLight(0xdfeeff, 0x8a7a5c)
+const torch = new THREE.SpotLight(0xfff1cf, 0, 45, 0.5, 0.5, 1.2)
+scene.add(fill, torch, torch.target)
 const sun = new THREE.DirectionalLight()
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
@@ -39,6 +44,7 @@ function setLight(name) {
   scene.fog.color.set(light.sky)
   sun.color.set(light.sun)
   sun.intensity = light.power
+  fill.intensity = light.fill ?? 1.6
 }
 setLight('morning')
 
@@ -82,6 +88,8 @@ function start(world) {
   for (const p of Object.values(PEOPLE)) stand(p.at, p.face, { shirt: p.shirt })
   FOOD.drops.forEach((d, i) => stand(go(d.at, 1.8, 0.6), d.at, { shirt: [0xc8553d, 0x5a7d9a, 0x8a9a5b][i] }))
 
+  const nav = navigator(solid, GATE), people = crowd(scene, nav)
+
   const vehicles = VEHICLE_SPOTS.map(s => {
     const mesh = vehicle(s.kind)
     mesh.rotation.order = 'YXZ'
@@ -94,7 +102,7 @@ function start(world) {
   scene.add(beacon)
 
   let pos = GATE, y = 0, vy = 0, yaw = 0, pitch = 0.25, speed = 0, stride = 0, stamina = 1, tired = false, sinceLook = 9
-  let riding = null, cut = null, cutDone = null, game = null, food = null, step = null, left = null, story = false
+  let riding = null, cut = null, cutDone = null, game = null, food = null, step = null, left = null, story = false, mode = null, down = 0
 
   // Story steps
   function place(at, face) {
@@ -125,6 +133,10 @@ function start(world) {
   }
   function clear() {
     leave()
+    mode?.end()
+    mode = null
+    down = 0
+    people.calm()
     game?.end()
     game = food = step = left = cut = null
     ui.cut(false)
@@ -136,7 +148,7 @@ function start(world) {
     story = true
     save.step = i
     store()
-    if (i >= STEPS.length) return ui.panel('The end', 'You survived Monday. The campus is yours now: ride around and replay the food run, basketball and cricket.', [['Free roam', freeRoam]])
+    if (i >= STEPS.length) return ui.panel('The end', 'You survived Monday. The campus is yours now: ride around and replay the food run, basketball and cricket.', [['Free roam', freeRoam], ['All modes', home]])
     step = STEPS[i]
     if (step.cut) return playCut(step.cut, () => begin(i + 1))
     setLight(lightFor(i))
@@ -164,7 +176,45 @@ function start(world) {
   function freeRoam() {
     clear()
     story = false
+    if (ui.fresh) { place([-45, 14.5], CLASS); setLight('noon'); ui.fresh = false }
     ui.toast('Free roam')
+  }
+
+  function startMode(name) {
+    clear()
+    story = ui.fresh = false
+    const def = MODES[name]
+    setLight(def.light)
+    place(def.from, def.face ?? [0, 0])
+    mode = def.start({ scene, nav, ui, crowd: people, from: def.from })
+    mode.name = name
+    mode.gaadi = def.gaadi
+  }
+  function endMode(result) {
+    const { name } = mode
+    clear()
+    finish(name, result)
+  }
+  function beaten() {
+    ui.toast('DISHOOM!')
+    riding = null
+    down = 2.6
+  }
+
+  // The front screen
+  function home() {
+    clear()
+    story = false
+    ui.fresh = true
+    setLight('morning')
+    const best = k => save.best[k] === undefined ? 'Not beaten yet' : `Your best: ${save.best[k]}`
+    const going = save.step > 0 && save.step < STEPS.length
+    ui.home([
+      { title: 'Monday: the story', line: "You have 71% attendance and class is at nine. Run, borrow a gaadi, feed the hostel, win the over.", note: going ? 'Carry on where you stopped' : 'Start the day', colour: '#ffd24a', look: () => setLight('morning'),
+        go: () => going ? ui.panel('Monday', 'You were in the middle of it.', [['Continue', () => begin(save.step, true)], ['Start again', () => begin(0)], ['All modes', home]]) : begin(0) },
+      { title: 'Free roam', line: 'The whole campus, seven rooms, three gaadis. Reddy Anna is out there with his boys.', note: 'No goals', colour: '#4fc3a1', look: () => setLight('noon'), go: freeRoam },
+      ...Object.entries(MODES).map(([k, m]) => ({ title: m.title, line: m.line, note: best(k), colour: m.colour, look: () => setLight(m.light), go: () => startMode(k) })),
+    ])
   }
 
   function startGame(kind) {
@@ -180,19 +230,16 @@ function start(world) {
     const best = save.best[kind]
     if (win && !(best >= score)) save.best[kind] = score
     store()
-    const again = story ? () => begin(save.step, true) : () => { clear(); kind === 'food' ? startFood() : startGame(kind) }
-    const on = story ? () => begin(save.step + 1) : () => { place(kind === 'hoops' ? COURT : kind === 'cricket' ? GROUND : pos, [0, 0]); freeRoam() }
-    ui.panel(win ? 'Done' : 'Not this time', text + (best === undefined ? '' : `\nYour best: ${best}`), win ? [['Carry on', on], ['Play again', again]] : [['Try again', again], ['Free roam', freeRoam]])
+    const again = MODES[kind] ? () => startMode(kind) : story ? () => begin(save.step, true) : () => { clear(); kind === 'food' ? startFood() : startGame(kind) }
+    const on = MODES[kind] ? home : story ? () => begin(save.step + 1) : () => { place(kind === 'hoops' ? COURT : kind === 'cricket' ? GROUND : pos, [0, 0]); freeRoam() }
+    ui.panel(win ? 'Done' : 'Not this time', text + (best === undefined ? '' : `\nYour best: ${best}`), MODES[kind] ? [['Play again', again], ['All modes', home]] : win ? [['Carry on', on], ['Play again', again]] : [['Try again', again], ['Free roam', freeRoam]])
   }
 
-  function menu(title = 'Paused') {
-    const cont = title === 'Paused'
-      ? [['Carry on', ui.play]]
-      : save.step > 0 && save.step < STEPS.length ? [['Continue', () => begin(save.step, true)], ['Start again', () => begin(0)]] : [['Start the day', () => begin(0)]]
+  function menu() {
     const help = touch
       ? 'Left thumb moves, right thumb looks. Push the stick all the way to run.'
       : 'WASD to move, Shift to run, Space to jump or brake, E to use, drag to look, Esc for the menu.'
-    ui.panel(title, (title === 'Paused' ? '' : 'One Monday at New Horizon. Get to class, borrow a gaadi, feed the hostel, win the over.\n') + help, [...cont, ['Free roam', freeRoam]])
+    ui.panel('Paused', help, [['Carry on', ui.play], ['All modes', home]])
   }
   $('pause').onclick = () => { $('pause').blur(); menu() }
 
@@ -211,7 +258,7 @@ function start(world) {
       you.rotation.y += turn * Math.min(1, dt * 14)
       pos = go(pos, Math.sin(yaw + a) * speed * dt, Math.cos(yaw + a) * speed * dt)
     }
-    if (input.act && y === 0) vy = 4.6
+    if (input.act && !mode?.act && y === 0) vy = 4.6
     vy -= 13 * dt
     y = Math.max(0, y + vy * dt)
     if (y === 0) vy = 0
@@ -232,6 +279,7 @@ function start(world) {
   }
 
   function use() {
+    if (mode?.use) return mode.use()
     if (room) { if (far(pos, room.exit) < DOOR) leave(); return }
     if (riding) {
       if (Math.abs(riding.speed) > 3) return ui.toast('Slow down first')
@@ -241,8 +289,9 @@ function start(world) {
       pos = go(p, -Math.cos(h) * 1.4, Math.sin(h) * 1.4)
       return
     }
-    const v = closest()
+    const v = (!mode || mode.gaadi) && closest()
     if (v) { riding = v; y = vy = 0; pos = v.pos; return }
+    if (mode) return
     const r = doorway()
     if (r) return enter(r)
     freeSpots.find(s => !story && !food && far(s.at, pos) < 4)?.start()
@@ -307,7 +356,7 @@ function start(world) {
   for (const r of world.roads) { trace(r.p); pen.strokeStyle = '#5f6468'; pen.lineWidth = r.w; pen.stroke() }
   for (const b of world.buildings) { trace(b.p); pen.fillStyle = b.onCampus ? '#fbfaf6' : '#c4c8c6'; pen.fill() }
   const mini = $('map').getContext('2d')
-  function drawMap(target) {
+  function drawMap(target, danger = []) {
     mini.drawImage(sheet, 700 + pos[0] * 2 - 180, 700 + pos[1] * 2 - 180, 360, 360, 0, 0, 280, 280)
     const k = 280 / 180
     const dot = ([x, z], color) => {
@@ -318,6 +367,7 @@ function start(world) {
     }
     for (const v of vehicles) if (far(v.pos, pos) < 85) dot(v.pos, '#2a9d8f')
     if (target) dot(target, '#ffd24a')
+    for (const p of danger) if (far(p, pos) < 85) dot(p, '#ff4d3d')
     mini.save(); mini.translate(140, 140); mini.rotate(-you.rotation.y)
     mini.beginPath(); mini.moveTo(0, -14); mini.lineTo(10, 11); mini.lineTo(0, 5); mini.lineTo(-10, 11); mini.closePath()
     mini.fillStyle = '#fff'; mini.fill(); mini.stroke(); mini.restore()
@@ -340,6 +390,14 @@ function start(world) {
   }
 
   function play(dt, input) {
+    if (down > 0) { // flat on the ground, thinking about it
+      down -= dt
+      you.position.set(pos[0], 0.3, pos[1])
+      you.rotation.x = down > 0 ? Math.PI / 2 : 0
+      follow(dt, input)
+      if (down <= 0) ui.toast('He took nothing. He just felt like it.')
+      return
+    }
     if (input.use) use()
     if (game) return // the use key can start one
     riding ? ride(dt, input) : walk(dt, input)
@@ -350,6 +408,22 @@ function start(world) {
       ui.stamina(stamina)
       ui.place(room.name)
       ui.objective('')
+      return
+    }
+    if (mode) {
+      const now = mode.update(dt, { pos, speed, act: input.act })
+      if (now.result) return endMode(now.result)
+      const near = mode.gaadi && !riding && closest(), e = key('E', 'Use')
+      ui.prompt(now.prompt === 'use' ? `${e}: pretend to be on a call` : now.prompt || (near ? `${e}: ride the ${VEHICLES[near.kind].name}` : riding && speed < 3 ? `${e}: get off` : ''))
+      ui.actLabel(riding ? 'Brake' : mode.act ?? 'Jump')
+      ui.stamina(riding ? 1 : stamina)
+      ui.place('')
+      ui.clock(now.clock ?? null)
+      ui.objective(now.objective)
+      ui.meter(now.meter ?? null, 0, now.meter ?? 0)
+      beacon.visible = !!now.target
+      if (now.target) beacon.position.set(now.target[0], 20, now.target[1])
+      drawMap(now.target, now.danger)
       return
     }
     const near = !riding && closest(), spot = !story && !food && !riding && freeSpots.find(s => far(s.at, pos) < 4)
@@ -366,9 +440,10 @@ function start(world) {
     const target = objective(dt)
     beacon.visible = !!target
     if (target) beacon.position.set(target[0], 20, target[1])
-    drawMap(target)
+    drawMap(target, !story && people.chasing() ? people.bosses() : [])
   }
 
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   let last = performance.now()
   renderer.setAnimationLoop(now => {
     const dt = Math.min(0.05, (now - last) / 1000), input = read()
@@ -385,9 +460,24 @@ function start(world) {
         if (result) { game.end(); game = null; finish(kind, result) }
       } else play(dt, input)
     }
-    if (cut || game) beacon.visible = false
-    for (const l of labels) l.visible = !cut && !game && l.position.distanceTo(camera.position) > 45
+    // Everyone else. Gangs leave you alone in the story, indoors and while a clock is running.
+    const crowded = !cut && !game && !room
+    people.show(crowded)
+    if (crowded && (!ui.open || ui.atHome)) {
+      const loose = !story && !food && !ui.atHome && (!mode || mode.hunt)
+      people.update(dt, { you: loose && down <= 0 ? pos : null, gangs: loose || ui.atHome, hunt: !!mode?.hunt }, {
+        shout: line => ui.toast(line), escaped: () => ui.toast('They got bored'), caught: () => mode ? endMode(mode.caught()) : beaten(),
+      })
+    }
+    if (ui.atHome) { // drift round the campus behind the front screen
+      const a = still ? 0.6 : now / 26000
+      camera.position.set(Math.sin(a) * 120 - 10, 48, Math.cos(a) * 120 + 10)
+      camera.lookAt(-10, 0, 20)
+    }
+    if (cut || game || ui.atHome) beacon.visible = false
+    for (const l of labels) l.visible = !cut && !game && !ui.atHome && l.position.distanceTo(camera.position) > 45
     $('map').hidden = !!game || !!room
+    if (down <= 0) you.rotation.x = 0
     if (cut) { you.position.set(pos[0], 0.1, pos[1]); pose(you, {}) }
     for (const v of vehicles) {
       v.mesh.position.set(v.pos[0], 0.1, v.pos[1])
@@ -399,17 +489,19 @@ function start(world) {
       pose(you, { seated: true })
     } else you.rotation.z = 0
     you.visible = riding?.kind !== 'car'
-    const c = cut || game ? camera.position : you.position
+    torch.intensity = mode?.torch ? 90 : 0
+    torch.position.set(pos[0], 1.5, pos[1])
+    torch.target.position.set(pos[0] - Math.sin(you.rotation.y) * 10, 0.6, pos[1] - Math.cos(you.rotation.y) * 10)
+    const c = ui.atHome ? { x: 0, z: 20 } : cut || game ? camera.position : you.position
     sun.target.position.set(c.x, 0, c.z)
     sun.position.set(c.x + light.from[0], light.from[1], c.z + light.from[2])
     renderer.render(room ? room.scene : scene, camera)
   })
 
-  camera.position.set(-130, 75, -190)
-  camera.lookAt(0, 0, 0)
-  menu('NHCEption')
+  $('panel').hidden = true
+  home()
   // For automated play-throughs, only while developing.
-  if (import.meta.env.DEV) window.campus = { view(from, to) { camera.position.set(...from); camera.lookAt(...to); renderer.render(room ? room.scene : scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85) }, begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, heading: riding?.heading, speed, y, room: room?.name }), enter: name => enter(ROOMS.find(r => r.name === name)), move: p => { pos = p; if (riding) riding.pos = p } }
+  if (import.meta.env.DEV) window.campus = { view(from, to) { camera.position.set(...from); camera.lookAt(...to); renderer.render(room ? room.scene : scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85) }, begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, heading: riding?.heading, speed, y, room: room?.name, mode: mode?.name, him: mode?.bot?.pos, bosses: people.bosses(), chasing: people.chasing(), down, torch: mode?.torch }), startMode, nav, enter: name => enter(ROOMS.find(r => r.name === name)), move: p => { pos = p; if (riding) riding.pos = p } }
 }
 
 fetch('world.json')

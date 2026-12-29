@@ -6,6 +6,8 @@ import { shotAt } from './src/cutscene.js'
 import { drive, VEHICLE_RADIUS, VEHICLES } from './src/drive.js'
 import { powerFor, runsFor, scores, SHOTS } from './src/games.js'
 import { corners, inDoor, obstacles, ROOMS, spawn } from './src/rooms.js'
+import { CARD_SPOTS, HOME, MODES, QUESTIONS, SLIDES } from './src/modes.js'
+import { navigator, walkTo } from './src/nav.js'
 import { CLASS, CUTS, FOOD, GATE, PARKING, PEOPLE, STEPS, VEHICLE_SPOTS } from './src/story.js'
 
 const world = JSON.parse(readFileSync('public/world.json', 'utf8')), { campus, buildings } = world, all = solids(world)
@@ -42,8 +44,23 @@ for (const [i, j] of queue) {
     queue.push(n)
   }
 }
-const spots = [...STEPS.flatMap(s => [s.go, s.from]), ...VEHICLE_SPOTS.map(v => v.at), ...Object.values(PEOPLE).map(p => p.at), ...Object.values(CUTS).map(c => c.you), FOOD.pickup.at, ...FOOD.drops.map(d => d.at)].filter(Boolean)
+const spots = [...STEPS.flatMap(s => [s.go, s.from]), ...VEHICLE_SPOTS.map(v => v.at), ...Object.values(PEOPLE).map(p => p.at), ...Object.values(CUTS).map(c => c.you), FOOD.pickup.at, ...FOOD.drops.map(d => d.at),
+  HOME, ...[...SLIDES, ...CARD_SPOTS].map(s => s.at), ...Object.values(MODES).map(m => m.from)].filter(Boolean)
 for (const s of spots) assert(seen.has(near(s) + ''), `nobody can reach ${s}`)
+
+// Bots: from anywhere to anywhere on campus, on foot, without passing through a wall.
+const nav = navigator(all, GATE), walls = all.filter(b => b.h > 2.5 && b.p.length > 4 || b.name)
+for (let n = 0; n < 90; n++) {
+  const goal = spots[n % spots.length], bot = { pos: nav.random(goal, 40, 200), heading: 0, speed: 0, stride: 0 }, steps = nav.steps(bot.pos, goal)
+  let t = 0
+  for (; Math.hypot(bot.pos[0] - goal[0], bot.pos[1] - goal[1]) > 1 && t < 400; t += 0.05) {
+    walkTo(bot, goal, 5, 0.05, nav)
+    const hit = walls.find(b => close(bot.pos, b, 0) && inside(bot.pos, b.p))
+    assert(!hit, `a bot walked into ${hit?.name ?? hit?.id} at ${bot.pos}`)
+  }
+  assert(t < steps / 5 + 5, `a bot got lost on the way to ${goal}`)
+}
+for (const q of QUESTIONS) assert(q.length === 4 && q.every(Boolean), `question needs three answers: ${q[0]}`)
 
 // Rooms: the door can be reached, you can walk in and back out, and nothing pokes through a wall.
 for (const r of ROOMS) {

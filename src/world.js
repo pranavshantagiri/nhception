@@ -11,6 +11,7 @@ export const LIGHT = {
   morning: { sky: 0xd6e4ea, sun: 0xffe9c8, power: 2.3, from: [110, 90, -50] },
   noon: { sky: 0xbfdcee, sun: 0xfffaf0, power: 2.8, from: [50, 160, -60] },
   evening: { sky: 0xf0b48a, sun: 0xff9a55, power: 2.6, from: [-120, 55, -60] },
+  night: { sky: 0x0d1626, sun: 0x9db4e0, power: 0.55, from: [70, 120, 60], fill: 0.45 },
 }
 
 // One 7 m wide bay of one 3.5 m floor, repeated over a wall.

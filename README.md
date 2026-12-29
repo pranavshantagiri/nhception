@@ -33,6 +33,8 @@ Open the address it prints. To play on a phone on the same Wi-Fi, use the "Netwo
 
 ## What's in it
 
+- **Three special modes:** Rahul Basavaraj mode, Kanye mode and Reddy Anna mode. Rahul and Kanye are fan parodies; neither has made, approved or joined this
+- **A campus with people on it:** students, and four gangs in white shirts and gold chains who don't like how you walk
 - **A story** told in cutscenes, from 8:52 AM to the last over
 - **Gaadis:** a scooter, a bike and a car
 - **Mini games:** a food run against the clock, basketball and cricket
@@ -52,4 +54,4 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 Inspired by [PES Around](https://github.com/sabique-islam/pesaround); no code or models are taken from it.
 
-This is an unofficial student project. It is not affiliated with or endorsed by New Horizon College of Engineering. The characters are fictional.
+This is an unofficial student project. It is not affiliated with or endorsed by New Horizon College of Engineering. The characters are made up, apart from the two parodies named above.

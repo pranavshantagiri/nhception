@@ -41,6 +41,29 @@ export const ui = {
     $('hud').hidden = true
     $('buttons').firstChild?.focus()
   },
+  // A question with a time limit. done gets the answer's number, or -1 if time ran out.
+  ask(title, text, answers, seconds, done) {
+    let timer
+    const pick = i => { clearTimeout(timer); $('panel').hidden = true; ui.play(); done(i) }
+    ui.panel(title, text, answers.map((a, i) => [a, () => pick(i)]))
+    document.activeElement?.blur() // so a held Space or Enter doesn't answer by accident
+    timer = setTimeout(() => pick(-1), seconds * 1000)
+  },
+  // The front screen. cards: [{ title, line, note, colour, look, go }]
+  home(cards) {
+    $('modes').replaceChildren(...cards.map(({ title, line, note, colour, look, go }) => {
+      const b = document.createElement('button')
+      b.className = 'mode'
+      b.style.setProperty('--c', colour)
+      for (const [tag, text] of [['strong', title], ['span', line], ['small', note]]) b.appendChild(document.createElement(tag)).textContent = text
+      b.onpointerenter = b.onfocus = look
+      b.onclick = () => { $('home').hidden = true; go() }
+      return b
+    }))
+    $('home').hidden = false
+    $('hud').hidden = true
+  },
   play() { $('hud').hidden = false },
-  get open() { return !$('panel').hidden },
+  get atHome() { return !$('home').hidden },
+  get open() { return !$('panel').hidden || !$('home').hidden },
 }

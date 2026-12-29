@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 export const mat = color => new THREE.MeshLambertMaterial({ color })
-function add(group, geometry, color, x, y, z) {
+export function add(group, geometry, color, x, y, z) {
   const m = new THREE.Mesh(geometry, mat(color))
   m.position.set(x, y, z)
   m.castShadow = true
@@ -11,16 +11,16 @@ function add(group, geometry, color, x, y, z) {
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
 
 // People and vehicles all face -z.
-export function person({ shirt = 0x2f5d8c, bag = 0xd8483e } = {}) {
+export function person({ shirt = 0x2f5d8c, bag = 0xd8483e, legs = 0x2a3240, skin = 0x8d5f43 } = {}) {
   const g = new THREE.Group()
   add(g, box(0.44, 0.62, 0.26), shirt, 0, 1.12, 0)
-  add(g, new THREE.SphereGeometry(0.17, 16, 12), 0x8d5f43, 0, 1.62, 0)
+  add(g, new THREE.SphereGeometry(0.17, 16, 12), skin, 0, 1.62, 0)
   add(g, new THREE.SphereGeometry(0.185, 16, 8, 0, Math.PI * 2, 0, 1.5), 0x1d1512, 0, 1.66, 0.03)
   for (const x of [-0.06, 0.06]) add(g, new THREE.SphereGeometry(0.025, 8, 6), 0x111111, x, 1.61, -0.155)
-  add(g, box(0.34, 0.44, 0.16), bag, 0, 1.15, 0.22)
+  if (bag !== null) add(g, box(0.34, 0.44, 0.16), bag, 0, 1.15, 0.22)
   const limb = (x, y, w, len, color) => add(g, box(w, len, w).translate(0, -len / 2, 0), color, x, y, 0)
   g.userData = {
-    legs: [limb(-0.12, 0.82, 0.17, 0.82, 0x2a3240), limb(0.12, 0.82, 0.17, 0.82, 0x2a3240)],
+    legs: [limb(-0.12, 0.82, 0.17, 0.82, legs), limb(0.12, 0.82, 0.17, 0.82, legs)],
     arms: [limb(-0.29, 1.4, 0.12, 0.62, shirt), limb(0.29, 1.4, 0.12, 0.62, shirt)],
   }
   return g

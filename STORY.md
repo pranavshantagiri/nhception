@@ -56,9 +56,9 @@ All made up, and none based on a real student or teacher.
 
 ## After Dark
 
-A bonus night, opened by finishing Monday. Overview: [#28](https://github.com/pranavshantagiri/nhception/issues/28).
+**A first version is playable** as Rahul Basavaraj mode, from the front screen. Overview: [#28](https://github.com/pranavshantagiri/nhception/issues/28).
 
-> **Permission first ([#29](https://github.com/pranavshantagiri/nhception/issues/29)).** This is the Rahul Basavaraj mode, inspired by [Bro, Just One Question](https://bro-just-one-question.pages.dev/) by @varunverse.exe, a fan tribute to [@rahul_.basavaraj](https://www.instagram.com/rahul_.basavaraj/) and his public speaking challenge. He's a real person. Until he agrees, the character is **The Interviewer** and doesn't look or sound like him. We take the idea and give credit. We don't copy the other game's code, models, voice clips or photos.
+> **A fan parody of a real person.** Inspired by [Bro, Just One Question](https://bro-just-one-question.pages.dev/) by @varunverse.exe, a fan tribute to [@rahul_.basavaraj](https://www.instagram.com/rahul_.basavaraj/) and his public speaking challenge. Neither of them made or approved this. No photos, no voice, no real quotes, nothing about his life, and nothing copied from the other game. Someone should still ask them both ([#29](https://github.com/pranavshantagiri/nhception/issues/29)). If either says no, his name comes out.
 
 **The idea:** a horror film where the monster is polite and wants you to work on your confidence.
 
@@ -80,19 +80,34 @@ A bonus night, opened by finishing Monday. Overview: [#28](https://github.com/pr
 
 | Thing | How it works |
 |---|---|
-| Time | Five minutes on the clock, ending at 10:00 |
-| He sees you | Within 25 m, or 45 m with your torch on |
-| He hears you | Running within 20 m |
+| Time | Two and a half minutes on the clock, ending at 10:00 |
+| He sees you | Within 40 m, or 60 m with your torch on |
+| He hears you | Running within 25 m |
 | Losing him | Stay out of sight behind a building or tree for five seconds |
 | Pretend phone call | He waits politely for eight seconds. Works once |
+| Gaadis | Locked. Kabir has the keys |
 | Caught | One question, three answers, ten seconds |
-| Confident answer | He smiles and lets you go, and leaves you alone for a minute |
+| Confident answer | He smiles and lets you go, and leaves you alone for 25 seconds |
 | Honest answer | He gives you a tip. You lose 15 seconds |
 | Terrible answer | "Again, with confidence." You lose 30 seconds |
 
 There's no losing by being caught, only by the clock. **The secret:** answer three questions well and he walks you to the door himself. The best ending is for people who stop running.
 
-Parts: lighting [#30](https://github.com/pranavshantagiri/nhception/issues/30), the interviewer [#31](https://github.com/pranavshantagiri/nhception/issues/31), the questions [#32](https://github.com/pranavshantagiri/nhception/issues/32).
+**Still to build:** the opening and ending scenes, Anna's shutter with the note, a lit-up campus at night, and more questions ([#32](https://github.com/pranavshantagiri/nhception/issues/32)).
+
+---
+
+## The other modes
+
+These sit outside the week, on the front screen. Each is one joke with one rule.
+
+**Kanye mode.** It's presentation day. Give five slides at five spots, standing still for four seconds each, before Kanye takes your mic. After each slide he stops to make a speech, which is your head start. Gaadis allowed. He's a real person too, so the same rules apply: a friendly parody of one habit, interrupting people. Nothing about his life, health or views, and no music or lyrics.
+
+**Reddy Anna mode.** Reddy Anna is a made-up film-style don: white shirt, gold chain, five goons who are always there, and no reason for anything. Four gangs hunt you. Last a minute and he respects you, slightly. In free roam the gangs just stroll about, until you walk too close.
+
+> "You are standing in my sunlight."
+
+The joke is film dons, never a real person, community or place. He's always the silly one. Being caught means one "DISHOOM!" and getting up again: no blood, no weapons.
 
 ---
 

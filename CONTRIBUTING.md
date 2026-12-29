@@ -31,11 +31,12 @@ Good first changes:
 | Funnier lines | `CUTS` in `src/story.js` |
 | Rooms, furniture and where their doors are | `ROOMS` in `src/rooms.js` |
 | How walls look | `faces` in `src/world.js` |
+| Questions, and Reddy Anna's lines | `QUESTIONS` in `src/modes.js`, `SHOUTS` in `src/crowd.js` |
 | Vehicle handling | `VEHICLES` in `src/drive.js` |
 
 For something big, such as a new mini game, open an issue first so nobody wastes work. Read [DESIGN.md](DESIGN.md) for what fits.
 
 ## Please don't
 
-- Put real students or teachers in the game, or make fun of anyone.
+- Put real students or teachers in the game, or make fun of any real person, community or place.
 - Add the college logo, or models and music you don't have the rights to.

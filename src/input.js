@@ -42,6 +42,11 @@ export function listen(canvas) {
       const x = e.clientX - stick.x0, y = e.clientY - stick.y0, k = 1 / Math.max(50, Math.hypot(x, y))
       stick.x = x * k
       stick.y = y * k
+      // The stick trails a thumb that goes past its edge, so turning always takes the same small move.
+      stick.x0 = e.clientX - stick.x * 50
+      stick.y0 = e.clientY - stick.y * 50
+      $('stick').style.left = stick.x0 + 'px'
+      $('stick').style.top = stick.y0 + 'px'
       $('stick').firstChild.style.transform = `translate(${stick.x * 50}px, ${stick.y * 50}px)`
     } else if (e.pointerId === look?.id) {
       dx += e.clientX - look.x

@@ -4,7 +4,9 @@ import { cutscene } from './cutscene.js'
 import { drive, VEHICLES } from './drive.js'
 import * as games from './games.js'
 import { listen, read } from './input.js'
+import { buildRoom } from './indoors.js'
 import { person, pose, vehicle } from './models.js'
+import { DOOR, inDoor, ROOMS, spawn } from './rooms.js'
 import { COURT, CUTS, FOOD, GATE, GROUND, PARKING, PEOPLE, STEPS, VEHICLE_SPOTS } from './story.js'
 import { ui } from './ui.js'
 import { buildWorld, LIGHT } from './world.js'
@@ -66,7 +68,8 @@ function start(world) {
   const { meshes, labels } = buildWorld(scene, world)
   const places = [...world.buildings, ...world.pitches].filter(p => p.name)
   const solid = solids(world)
-  const go = (from, dx, dz) => travel(from, dx, dz, solid)
+  let room = null // the one you're inside
+  const go = (from, dx, dz) => travel(from, dx, dz, room ? room.solid : solid)
 
   const you = person()
   scene.add(you)
@@ -103,7 +106,25 @@ function start(world) {
   function lightFor(i) {
     for (let j = Math.min(i, STEPS.length - 1); j >= 0; j--) if (STEPS[j].cut) return CUTS[STEPS[j].cut].shots.at(-1).light ?? CUTS[STEPS[j].cut].light
   }
+  // Inside, positions are measured from the middle of the room. Doors stay shut while a clock is running.
+  const built = new Map()
+  const doorway = () => !food && left === null && ROOMS.find(r => far(r.door, pos) < DOOR)
+  function enter(r) {
+    if (!built.has(r)) built.set(r, buildRoom(r))
+    room = { ...built.get(r), name: r.name, door: r.door, exit: inDoor(r) }
+    pos = spawn(r)
+    y = vy = speed = yaw = you.rotation.y = 0
+    room.scene.add(you)
+  }
+  function leave() {
+    if (!room) return
+    pos = room.door
+    room = null
+    y = vy = speed = 0
+    scene.add(you)
+  }
   function clear() {
+    leave()
     game?.end()
     game = food = step = left = cut = null
     ui.cut(false)
@@ -211,6 +232,7 @@ function start(world) {
   }
 
   function use() {
+    if (room) { if (far(pos, room.exit) < DOOR) leave(); return }
     if (riding) {
       if (Math.abs(riding.speed) > 3) return ui.toast('Slow down first')
       const { pos: p, heading: h } = riding
@@ -221,6 +243,8 @@ function start(world) {
     }
     const v = closest()
     if (v) { riding = v; y = vy = 0; pos = v.pos; return }
+    const r = doorway()
+    if (r) return enter(r)
     freeSpots.find(s => !story && !food && far(s.at, pos) < 4)?.start()
   }
   const closest = () => vehicles.filter(v => far(v.pos, pos) < 3).sort((a, b) => far(a.pos, pos) - far(b.pos, pos))[0]
@@ -309,7 +333,7 @@ function start(world) {
     back.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     ray.set(eye, back)
     ray.far = riding ? 8 : 6
-    const wall = ray.intersectObjects(meshes)[0]
+    const wall = ray.intersectObjects(room ? room.meshes : meshes)[0]
     camera.position.copy(eye).addScaledVector(back, wall ? Math.max(0.6, wall.distance - 0.3) : ray.far)
     camera.position.y = Math.max(0.4, camera.position.y)
     camera.lookAt(eye)
@@ -320,9 +344,17 @@ function start(world) {
     if (game) return // the use key can start one
     riding ? ride(dt, input) : walk(dt, input)
     follow(dt, input)
+    if (room) {
+      ui.prompt(far(pos, room.exit) < DOOR ? `${key('E', 'Use')}: go outside` : '')
+      ui.actLabel('Jump')
+      ui.stamina(stamina)
+      ui.place(room.name)
+      ui.objective('')
+      return
+    }
     const near = !riding && closest(), spot = !story && !food && !riding && freeSpots.find(s => far(s.at, pos) < 4)
-    const e = key('E', 'Use')
-    ui.prompt(near ? `${e}: ride the ${VEHICLES[near.kind].name}` : spot ? `${e}: ${spot.name}` : riding && speed < 3 ? `${e}: get off` : '')
+    const e = key('E', 'Use'), way = !riding && doorway()
+    ui.prompt(near ? `${e}: ride the ${VEHICLES[near.kind].name}` : way ? `${e}: go into the ${way.name.toLowerCase()}` : spot ? `${e}: ${spot.name}` : riding && speed < 3 ? `${e}: get off` : '')
     ui.actLabel(riding ? 'Brake' : 'Jump')
     ui.stamina(riding ? 1 : stamina)
     let here = { d: 12, name: '' }
@@ -355,7 +387,7 @@ function start(world) {
     }
     if (cut || game) beacon.visible = false
     for (const l of labels) l.visible = !cut && !game && l.position.distanceTo(camera.position) > 45
-    $('map').hidden = !!game
+    $('map').hidden = !!game || !!room
     if (cut) { you.position.set(pos[0], 0.1, pos[1]); pose(you, {}) }
     for (const v of vehicles) {
       v.mesh.position.set(v.pos[0], 0.1, v.pos[1])
@@ -370,14 +402,14 @@ function start(world) {
     const c = cut || game ? camera.position : you.position
     sun.target.position.set(c.x, 0, c.z)
     sun.position.set(c.x + light.from[0], light.from[1], c.z + light.from[2])
-    renderer.render(scene, camera)
+    renderer.render(room ? room.scene : scene, camera)
   })
 
   camera.position.set(-130, 75, -190)
   camera.lookAt(0, 0, 0)
   menu('NHCEption')
   // For automated play-throughs, only while developing.
-  if (import.meta.env.DEV) window.campus = { view(from, to) { camera.position.set(...from); camera.lookAt(...to); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85) }, begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, speed, y }), move: p => { pos = p; if (riding) riding.pos = p } }
+  if (import.meta.env.DEV) window.campus = { view(from, to) { camera.position.set(...from); camera.lookAt(...to); renderer.render(room ? room.scene : scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85) }, begin, state: () => ({ step: save.step, pos, cut: !!cut, game: game?.kind, food, riding: riding?.kind, heading: riding?.heading, speed, y, room: room?.name }), enter: name => enter(ROOMS.find(r => r.name === name)), move: p => { pos = p; if (riding) riding.pos = p } }
 }
 
 fetch('world.json')

@@ -31,7 +31,7 @@ The characters are made up. Never base one on a real student or teacher. A real 
 
 Each part is split into tasks: [start here](https://github.com/pranavshantagiri/nhception/issues/37).
 
-**Not planned:** multiplayer, walk-in interiors for every floor, or other colleges, until the first three are done.
+**Not planned:** multiplayer, walk-in interiors for every floor (a few key rooms are in), or other colleges, until the first three are done.
 
 ## Rules
 

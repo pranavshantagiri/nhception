@@ -22,7 +22,7 @@ export function nearest([x, z], poly) {
 // b.box is [west, north, east, south].
 export const close = ([x, z], b, gap) => x > b.box[0] - gap && z > b.box[1] - gap && x < b.box[2] + gap && z < b.box[3] + gap
 
-const block = (p, h) => {
+export const block = (p, h) => {
   const x = p.map(q => q[0]), z = p.map(q => q[1])
   return { p, h, box: [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)] }
 }

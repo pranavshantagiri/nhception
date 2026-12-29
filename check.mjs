@@ -1,10 +1,11 @@
 // Proves the walls hold, the story can be finished and no camera is stuck in a wall.
 import assert from 'node:assert'
 import { readFileSync } from 'node:fs'
-import { close, inside, nearest, solids, step } from './src/collide.js'
+import { block, close, inside, nearest, solids, step } from './src/collide.js'
 import { shotAt } from './src/cutscene.js'
 import { drive, VEHICLE_RADIUS, VEHICLES } from './src/drive.js'
 import { powerFor, runsFor, scores, SHOTS } from './src/games.js'
+import { corners, inDoor, obstacles, ROOMS, spawn } from './src/rooms.js'
 import { CLASS, CUTS, FOOD, GATE, PARKING, PEOPLE, STEPS, VEHICLE_SPOTS } from './src/story.js'
 
 const world = JSON.parse(readFileSync('public/world.json', 'utf8')), { campus, buildings } = world, all = solids(world)
@@ -44,6 +45,24 @@ for (const [i, j] of queue) {
 const spots = [...STEPS.flatMap(s => [s.go, s.from]), ...VEHICLE_SPOTS.map(v => v.at), ...Object.values(PEOPLE).map(p => p.at), ...Object.values(CUTS).map(c => c.you), FOOD.pickup.at, ...FOOD.drops.map(d => d.at)].filter(Boolean)
 for (const s of spots) assert(seen.has(near(s) + ''), `nobody can reach ${s}`)
 
+// Rooms: the door can be reached, you can walk in and back out, and nothing pokes through a wall.
+for (const r of ROOMS) {
+  assert(seen.has(near(r.door) + ''), `nobody can reach the ${r.name} door`)
+  const [w, d] = r.size, things = obstacles(r).map(p => block(corners(p), p.h))
+  for (const p of r.pieces) for (const [x, z] of corners(p)) assert(Math.abs(x) <= w / 2 + 0.01 && Math.abs(z) <= d / 2 + 0.01, `${r.name}: a piece at ${p.x}, ${p.z} pokes through a wall`)
+  const start = spawn(r), been = new Set([start + '']), todo = [start]
+  assert(!things.some(b => inside(start, b.p) || nearest(start, b.p).d < 0.5), `${r.name}: you come in stuck`)
+  for (const p of todo) for (const [dx, dz] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
+    const to = step(p, dx, dz, things).map(v => Math.round(v * 5) / 5)
+    if (been.has(to + '') || things.some(b => inside(to, b.p))) continue
+    assert(Math.abs(to[0]) < w / 2 && Math.abs(to[1]) < d / 2, `${r.name}: you can walk out through a wall`)
+    been.add(to + '')
+    todo.push(to)
+  }
+  assert(Math.min(...todo.map(p => p[1])) < 0, `${r.name}: the way in is blocked`)
+  assert(Math.hypot(start[0] - inDoor(r)[0], start[1] - inDoor(r)[1]) < 2.5, `${r.name}: the exit is too far from the way in`)
+}
+
 // Cameras: outside buildings, with a clear view of what they look at.
 for (const [name, cut] of Object.entries(CUTS)) cut.shots.forEach((shot, n) => {
   for (const k of [0, 0.5, 1]) for (let s = 0; s < 0.95; s += 0.02) {
@@ -62,4 +81,4 @@ assert(food / 6 < FOOD.limit, 'the food run is too long for its time limit')
 
 for (const d of SHOTS) assert(scores(powerFor(d), d) && !scores(powerFor(d) + 0.1, d) && powerFor(d) < 0.95)
 assert.deepEqual([0, -0.07, 0.12, 0.2, 0.5, null].map(runsFor), [6, 4, 2, 1, 0, 0])
-console.log(`ok: ${walks} walks and rides, ${spots.length} story spots reachable, class ${metres} m, food run ${Math.round(food)} m`)
+console.log(`ok: ${walks} walks and rides, ${spots.length} story spots reachable, ${ROOMS.length} rooms, class ${metres} m, food run ${Math.round(food)} m`)

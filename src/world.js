@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { mat } from './models.js'
+import { nearest } from './collide.js'
+import { ROOMS } from './rooms.js'
 import { GROUND, HOOP } from './story.js'
 
 const shape = p => new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -72,7 +74,7 @@ const faces = () => ({
 // The rounded ends of Shivaji Block: which corners of its outline, and the way the metal shell faces.
 const TOWERS = [{ from: 0, to: 10, out: [-0.97, 0.22] }, { from: 19, to: 30, out: [0.97, -0.22] }]
 
-function sign(text, { w, h, color = '#fff', back = null, font = '800 100px system-ui, sans-serif' }) {
+export function sign(text, { w, h, color = '#fff', back = null, font = '800 100px system-ui, sans-serif' }) {
   const c = document.createElement('canvas'), g = c.getContext('2d')
   c.height = 256
   c.width = 256 * w / h
@@ -226,6 +228,19 @@ export function buildWorld(scene, world) {
     board.position.set(mid[0] + Math.sin(angle + flip) * 0.27, 6, mid[1] + Math.cos(angle + flip) * 0.27)
     board.rotation.y = angle + flip
     scene.add(board)
+  }
+
+  // A way in to every room, on the nearest wall
+  for (const { name, door: at } of ROOMS) {
+    const n = world.buildings.map(b => nearest(at, b.p)).sort((a, b) => a.d - b.d)[0], turn = Math.atan2(at[0] - n.x, at[1] - n.z)
+    const put = (m, y, off) => {
+      m.position.set(n.x + Math.sin(turn) * off, y, n.z + Math.cos(turn) * off)
+      m.rotation.y = turn
+      scene.add(m)
+    }
+    put(new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.7, 0.3), mat(0xf1efe9)), 1.35, 0.1)
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.4, 0.34), mat(0x5a3322)), 1.2, 0.12)
+    put(sign(name, { w: 3.4, h: 0.6, back: '#232f7a', font: '700 150px system-ui, sans-serif' }), 3.05, 0.35)
   }
 
   // Many copies of one shape, drawn in one go

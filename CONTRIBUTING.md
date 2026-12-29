@@ -29,6 +29,7 @@ Good first changes:
 |---|---|
 | Block names, floor counts and wall style | `KNOWN` in `bake.mjs`, then `npm run bake` |
 | Funnier lines | `CUTS` in `src/story.js` |
+| Rooms, furniture and where their doors are | `ROOMS` in `src/rooms.js` |
 | How walls look | `faces` in `src/world.js` |
 | Vehicle handling | `VEHICLES` in `src/drive.js` |
 

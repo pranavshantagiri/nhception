@@ -2,15 +2,17 @@
 
 One Monday at New Horizon College of Engineering, playable in your browser. Get to class before nine, borrow a gaadi, feed the hostel, win the over.
 
+**[Play it now](https://pranavshantagiri.github.io/nhception/)** on a laptop or phone. Every change to `main` goes live there a minute or two later.
+
 ![The campus from above](docs/campus.png)
 
 It works on laptops and phones. Block outlines come from OpenStreetMap, and the main landmarks are modelled after photos: Bose Block and its big sign, Shivaji Block's metal towers, the temple, Patel Block and its court, and Munch.
 
-**Still guesses:** the gate, hostel heights, where trees stand, and the exact spot of Munch. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Still guesses:** the gate, hostel heights, where trees stand, the exact spot of Munch, and which door leads to the auditorium, classroom and hostel room. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Play
+## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 20.19 or newer.
+Only needed if you want to change it. You need [Node.js](https://nodejs.org) 20.19 or newer.
 
 ```sh
 git clone https://github.com/pranavshantagiri/nhception.git
@@ -34,6 +36,7 @@ Open the address it prints. To play on a phone on the same Wi-Fi, use the "Netwo
 - **A story** told in cutscenes, from 8:52 AM to the last over
 - **Gaadis:** a scooter, a bike and a car
 - **Mini games:** a food run against the clock, basketball and cricket
+- **Rooms you can walk into:** the library, auditorium, computer lab, classroom, indoor court, mess and a hostel room
 - **Free roam** with all of it
 
 ## What's next

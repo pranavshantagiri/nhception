@@ -2,7 +2,8 @@
 import assert from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { block, close, inside, nearest, solids, step } from './src/collide.js'
-import { shotAt } from './src/cutscene.js'
+import { lift, shotAt } from './src/cutscene.js'
+import { ground } from './src/layout.js'
 import { drive, VEHICLE_RADIUS, VEHICLES } from './src/drive.js'
 import { powerFor, runsFor, scores, SHOTS } from './src/games.js'
 import { corners, inDoor, obstacles, ROOMS, spawn } from './src/rooms.js'
@@ -82,10 +83,12 @@ for (const r of ROOMS) {
 
 // Cameras: outside buildings, with a clear view of what they look at.
 for (const [name, cut] of Object.entries(CUTS)) cut.shots.forEach((shot, n) => {
+  const rise = ground(cut.you)
   for (const k of [0, 0.5, 1]) for (let s = 0; s < 0.95; s += 0.02) {
-    const [x, y, z] = shotAt(shot, k).map((v, i) => v + (shot.look[i] - v) * s)
+    const [x, y, z] = lift(shotAt(shot, k).map((v, i) => v + (shot.look[i] - v) * s), rise)
     const wall = all.find(b => y < b.h && close([x, z], b, 0) && inside([x, z], b.p))
-    assert(!wall, `${name} shot ${n + 1} is blocked by ${wall?.name ?? wall?.id ?? 'a wall or tree'}`)
+    assert(!wall, `${name} shot ${n + 1} is blocked by ${wall?.name ?? wall?.id ?? 'a wall or tree'} at ${[x, y, z].map(Math.round)}`)
+    assert(y > ground([x, z]), `${name} shot ${n + 1} goes underground at ${[x, y, z].map(Math.round)}`)
   }
 })
 

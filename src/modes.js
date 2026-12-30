@@ -2,12 +2,13 @@
 // no real quotes, and nothing about their lives. Each has one job in the game and does it badly.
 import * as THREE from 'three'
 import { add, person, pose } from './models.js'
+import { ground } from './layout.js'
 import { walkTo } from './nav.js'
 import { CLASS, COURT, GROUND, MUNCH } from './story.js'
 
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1])
-const TEMPLE = [-94, 78], LIBRARY = [44.2, 84.8], HOSTEL = [68, 50]
+const TEMPLE = [-94, 78], LIBRARY = [32, 88.1], HOSTEL = [68, 50]
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
 
 export const SLIDES = [
@@ -34,7 +35,7 @@ function hunter(scene, mesh, at) {
   const bot = { pos: at, heading: 0, speed: 0, stride: 0, mesh }
   scene.add(mesh)
   bot.draw = () => {
-    mesh.position.set(bot.pos[0], 0.1, bot.pos[1])
+    mesh.position.set(bot.pos[0], 0.1 + ground(bot.pos), bot.pos[1])
     mesh.rotation.y = bot.heading
     pose(mesh, { swing: Math.sin(bot.stride) * Math.min(0.85, bot.speed * 0.13) })
   }

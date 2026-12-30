@@ -65,6 +65,10 @@ Each part is split into tasks: [start here](https://github.com/pranavshantagiri/
 | `src/rooms.js` | The insides of buildings |
 | `src/drive.js` | How vehicles handle |
 | `src/collide.js` | Walls |
-| `src/world.js`, `src/models.js` | What everything looks like |
+| `src/layout.js` | The lie of the land: ground heights, paths, trees, walls, benches. Start here to move something outdoors |
+| `src/land.js` | Draws the ground, steps and holding walls |
+| `src/campus.js` | Draws what stands about outdoors: gates, court, buses, plants |
+| `src/bose.js`, `src/shivaji.js`, `src/blocks.js` | The buildings |
+| `src/world.js`, `src/models.js` | Puts the scene together; people and vehicles |
 | `src/main.js` | Ties it together |
 | `bake.mjs` | Turns `data/osm.json` into `public/world.json` |

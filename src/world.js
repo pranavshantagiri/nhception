@@ -1,10 +1,15 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { mat } from './models.js'
+import { BLOCKS } from './blocks.js'
 import { bose } from './bose.js'
+import { campus } from './campus.js'
 import { nearest } from './collide.js'
+import { land } from './land.js'
+import { ground } from './layout.js'
 import { ROOMS } from './rooms.js'
 import { shivaji } from './shivaji.js'
-import { GROUND, HOOP } from './story.js'
+import { GROUND } from './story.js'
 
 const shape = p => new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))
 export const centre = p => [0, 1].map(i => p.reduce((s, q) => s + q[i], 0) / p.length)
@@ -56,8 +61,8 @@ const faces = () => ({
     for (const y of [0, 64]) rect('#a2a6a9', 0, y, 256, 2)
   }),
   brick: facade(rect => {
-    rect('#c06a35', 0, 0, 256, 128)
-    for (let y = 0; y < 128; y += 8) rect('#a85a2b', 0, y, 256, 2)
+    rect('#94744f', 0, 0, 256, 128) // long thin planks
+    for (let y = 0; y < 128; y += 8) rect(y % 24 ? '#856742' : '#75593a', 0, y, 256, 3)
   }),
 })
 
@@ -126,12 +131,12 @@ export function buildWorld(scene, world) {
     return m
   }
   const labels = []
-  flat(new THREE.PlaneGeometry(1600, 1600), 0xa9a88f, 0)
-  flat(new THREE.ShapeGeometry(shape(world.campus)), 0x86a85a, 0.03)
-  for (const r of world.roads) flat(ribbon(r), r.w > 2 ? 0x5f6468 : 0xc48a70, r.w > 2 ? 0.09 : 0.06)
+  const banks = land(scene, world)
+  flat(mergeGeometries(world.roads.filter(r => r.w > 2).map(ribbon)), 0x5f6468, 0.09)
+  flat(mergeGeometries(world.roads.filter(r => r.w <= 2).map(ribbon)), 0xc48a70, 0.06)
   for (const f of world.pitches) {
-    flat(new THREE.ShapeGeometry(shape(f.p)), f.sport ? 0xbab3a6 : 0xc98f55, 0.12)
     if (f.name) labels.push(label(scene, f.name, centre(f.p)[0], 6, centre(f.p)[1]))
+    else flat(new THREE.ShapeGeometry(shape(f.p)), 0xbab3a6, 0.12)
   }
 
   const face = faces()
@@ -146,27 +151,39 @@ export function buildWorld(scene, world) {
   const grow = (p, k) => { const [x, z] = centre(p); return p.map(q => [x + (q[0] - x) * k, z + (q[1] - z) * k]) }
 
   // Many copies of one shape, drawn in one go
-  const many = (geometry, color, list, place, shadow = true) => {
+  const many = (geometry, color, list, place, shadow = true, side = THREE.FrontSide) => {
     const m = new THREE.InstancedMesh(geometry, mat(color), list.length), o = new THREE.Object3D()
     list.forEach((item, i) => { o.scale.set(1, 1, 1); place(o, item); o.updateMatrix(); m.setMatrixAt(i, o.matrix) })
     m.castShadow = shadow
     m.receiveShadow = true
-    m.frustumCulled = false
+    m.material.side = side
     scene.add(m)
   }
-  const boxes = (color, list, shadow) => many(new THREE.BoxGeometry(1, 1, 1), color, list, (o, { x, y, z, turn, w, h, d, roll }) => {
-    o.position.set(x, y, z)
-    o.rotation.set(0, turn, roll, 'YXZ')
-    o.scale.set(w, h, d)
-  }, shadow)
+  // Boxes from every block wait here, so each colour is drawn once for the whole campus. Small ones cast no shadow.
+  const pool = new Map()
+  const boxes = (color, list, shadow) => {
+    for (const b of list) {
+      const key = `${color} ${shadow && b.w * b.h * b.d / Math.min(b.w, b.h, b.d) > 0.6 ? 'shadow' : ''}`
+      if (!pool.has(key)) pool.set(key, [])
+      pool.get(key).push(b)
+    }
+  }
+  const drawBoxes = () => {
+    for (const [key, list] of pool) many(new THREE.BoxGeometry(1, 1, 1), Number(key.split(' ')[0]), list, (o, { x, y, z, turn, w, h, d, roll }) => {
+      o.position.set(x, y, z)
+      o.rotation.set(0, turn, roll, 'YXZ')
+      o.scale.set(w, h, d)
+    }, key.endsWith('shadow'))
+  }
 
   const meshes = world.buildings.map(b => {
     const [x, z] = centre(b.p)
     if (b.onCampus && b.name) labels.push(label(scene, b.name, x, b.h + (b.kind === 'temple' ? 7 : b.face === 'grey' ? 8 : 4), z))
     if (b.kind === 'temple') return temple(b)
-    if (b.kind === 'kiosk') return kiosk(b)
     if (b.id === 348082914) return bose(b, { walls, boxes, sign, scene })
     if (b.face === 'grey') return shivaji(b, { walls, face, boxes, sign, scene })
+    if (BLOCKS[b.id]) return BLOCKS[b.id](b, { walls, boxes, sign, scene })
+    if (b.kind === 'kiosk') return walls(b.p, b.h, mat(0xf1efe9))
     return walls(b.p, b.h, b.onCampus ? face[b.face ?? 'white'](0xffffff) : face.white(0xb4bcc2), 0, b.onCampus ? 0xd6d3cb : 0xa9afb3)
   })
 
@@ -186,45 +203,14 @@ export function buildWorld(scene, world) {
     return base
   }
 
-  function kiosk(b) {
-    const [x, z] = centre(b.p), front = b.p[0][1]
-    solid(new THREE.BoxGeometry(5, 1.4, 0.1), 0x1c1d20, x, 1.8, front - 0.02)
-    solid(new THREE.BoxGeometry(7.6, 0.12, 1.8), 0x5d6b52, x, 3.1, front - 0.8).rotation.x = -0.2
-    const s = sign('MUNCH', { w: 2.4, h: 0.7, back: '#232f7a', font: '800 170px system-ui, sans-serif' })
-    s.position.set(x, 3.75, front - 0.5)
-    s.rotation.y = Math.PI
-    scene.add(s)
-    return walls(b.p, b.h, mat(0xf0ece0))
-  }
-
-  // Bose Block entrance and the big sign in front of it
-  const door = [-13.5, 32.7], out = [-0.87, -0.5], turn = Math.atan2(...out)
-  const porch = solid(new THREE.BoxGeometry(13, 3.4, 9), 0xf1efe9, door[0] + out[0] * 3.5, 5.6, door[1] + out[1] * 3.5)
-  porch.rotation.y = turn
-  for (const side of [-5.5, 5.5]) solid(new THREE.CylinderGeometry(0.35, 0.35, 4), 0xf1efe9, door[0] + out[0] * 7 + out[1] * side, 2, door[1] + out[1] * 7 - out[0] * side)
-  const love = sign('I ♥ NEW\nHORIZON', { w: 9, h: 3, color: '#1d2a5c', font: '900 118px system-ui, sans-serif' })
-  love.position.set(door[0] + out[0] * 24, 2, door[1] + out[1] * 24)
-  love.rotation.y = turn
-  love.castShadow = true
-  scene.add(love)
-  solid(new THREE.BoxGeometry(10, 0.5, 1.2), 0x33383d, love.position.x, 0.25, love.position.z).rotation.y = turn
-
-  // The gate is a guess until someone sends a photo
-  const posts = [[-48.6, -148], [-57.2, -140.8]], mid = centre(posts), angle = Math.atan2(posts[0][1] - posts[1][1], posts[1][0] - posts[0][0])
-  for (const [x, z] of posts) solid(new THREE.BoxGeometry(1.2, 6, 1.2), 0xc4683c, x, 3, z)
-  solid(new THREE.BoxGeometry(12, 1.5, 0.5), 0xf1efe9, mid[0], 6, mid[1]).rotation.y = angle
-  for (const flip of [0, Math.PI]) {
-    const board = sign('NEW HORIZON COLLEGE OF ENGINEERING', { w: 11, h: 1.1, back: '#232f7a', font: '700 130px system-ui, sans-serif' })
-    board.position.set(mid[0] + Math.sin(angle + flip) * 0.27, 6, mid[1] + Math.cos(angle + flip) * 0.27)
-    board.rotation.y = angle + flip
-    scene.add(board)
-  }
+  campus(scene, world, { many, boxes, sign, solid })
+  drawBoxes()
 
   // A way in to every room, on the nearest wall
   for (const { name, door: at } of ROOMS) {
     const n = world.buildings.map(b => nearest(at, b.p)).sort((a, b) => a.d - b.d)[0], turn = Math.atan2(at[0] - n.x, at[1] - n.z)
     const put = (m, y, off) => {
-      m.position.set(n.x + Math.sin(turn) * off, y, n.z + Math.cos(turn) * off)
+      m.position.set(n.x + Math.sin(turn) * off, y + ground(at), n.z + Math.cos(turn) * off)
       m.rotation.y = turn
       scene.add(m)
     }
@@ -233,29 +219,39 @@ export function buildWorld(scene, world) {
     put(sign(name, { w: 3.4, h: 0.6, back: '#232f7a', font: '700 150px system-ui, sans-serif' }), 3.05, 0.35)
   }
 
-  many(new THREE.BoxGeometry(1, 2, 0.3), 0xe3dfd5, world.walls, (o, [a, b]) => {
-    o.position.set((a[0] + b[0]) / 2, 1, (a[1] + b[1]) / 2)
+  many(new THREE.BoxGeometry(1, 2, 0.3), 0xb9aa90, world.walls, (o, [a, b]) => {
+    o.position.set((a[0] + b[0]) / 2, 1 + ground([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), (a[1] + b[1]) / 2)
     o.rotation.y = Math.atan2(a[1] - b[1], b[0] - a[0])
     o.scale.x = Math.hypot(b[0] - a[0], b[1] - a[1])
   })
-  many(new THREE.CylinderGeometry(0.16, 0.25, 3.2, 7), 0x6b4f3a, world.trees, (o, [x, z]) => o.position.set(x, 1.6, z))
-  for (const [dx, dy, dz, size, color] of [[0, 4.6, 0, 2.1, 0x4f7a35], [1, 3.9, 0.6, 1.5, 0x5c8a3e], [-0.9, 4, -0.7, 1.6, 0x456d2f]]) {
-    many(new THREE.IcosahedronGeometry(1, 1), color, world.trees, (o, [x, z, k]) => {
-      o.position.set(x + dx * k, dy * k + 0.3, z + dz * k)
-      o.scale.setScalar(size * k)
+  // Trees: 0 is wide and shady, 1 is tall and thin, 2 is a palm
+  const kinds = [0, 1, 2].map(k => world.trees.filter(t => (t[3] ?? 0) === k)), base = ([x, z]) => ground([x, z])
+  const trunks = [[0.2, 0.3, 3.2, 0x5f4a38], [0.13, 0.22, 5.6, 0x7d6a55], [0.12, 0.2, 5.4, 0x8d8471]]
+  const crowns = [
+    [[0, 4.6, 0, 2.3, 0x4a7a35], [1.4, 3.9, 0.7, 1.7, 0x588a3c], [-1.3, 4, -0.9, 1.8, 0x416b2e], [0.3, 3.8, -1.5, 1.6, 0x4f8038], [-0.6, 3.9, 1.5, 1.6, 0x5d9040]],
+    [[0, 6.9, 0, 1.6, 0x55893a], [0.9, 5.9, 0.4, 1.2, 0x649a42], [-0.8, 6, -0.6, 1.25, 0x477832], [0.1, 5.4, 0.9, 1, 0x588a3c]],
+  ]
+  kinds.forEach((list, kind) => {
+    const [top, foot, h, color] = trunks[kind]
+    many(new THREE.CylinderGeometry(top, foot, h, 7), color, list, (o, t) => { o.position.set(t[0], base(t) + h * t[2] / 2, t[1]); o.scale.set(t[2], t[2], t[2]) })
+    for (const [dx, dy, dz, size, leaf] of crowns[kind] ?? []) many(new THREE.IcosahedronGeometry(1, 1), leaf, list, (o, t) => {
+      o.position.set(t[0] + dx * t[2], base(t) + dy * t[2], t[1] + dz * t[2])
+      o.rotation.y = t[0] * 7 // so no two look alike
+      o.scale.set(size * t[2], size * t[2] * 0.82, size * t[2])
     })
-  }
-
-  // Basketball hoop
-  const [hx, hz] = HOOP.at, [ox, oz] = HOOP.out
-  solid(new THREE.CylinderGeometry(0.08, 0.08, 3.4), 0xe0b93a, hx - ox * 1.2, 1.7, hz - oz * 1.2)
-  solid(new THREE.BoxGeometry(1.8, 1.05, 0.06), 0xffffff, hx - ox * 0.45, 3.4, hz - oz * 0.45).rotation.y = Math.atan2(ox, oz)
-  solid(new THREE.TorusGeometry(0.24, 0.025, 8, 24).rotateX(Math.PI / 2), 0xe2572b, hx, 3.05, hz)
+  })
+  const frond = new THREE.ConeGeometry(0.34, 2.8, 4).scale(1, 1, 0.12).rotateX(Math.PI / 2).translate(0, 0, 1.4)
+  many(frond, 0x5c9440, kinds[2].flatMap(t => Array.from({ length: 10 }, (_, i) => [t, i])), (o, [t, i]) => {
+    o.position.set(t[0], base(t) + 5.4 * t[2], t[1])
+    o.rotation.set(i % 2 ? 0.55 : -0.05, i / 10 * Math.PI * 2 + t[0], 0, 'YXZ')
+    o.scale.setScalar(t[2])
+  })
 
   // Cricket strip and stumps
-  flat(new THREE.PlaneGeometry(3, 20), 0xd9c594, 0.14).position.set(GROUND[0], 0.14, GROUND[1] - 17)
+  const low = ground(GROUND)
+  flat(new THREE.PlaneGeometry(3, 20), 0xd9c594, 0).position.set(GROUND[0], low + 0.05, GROUND[1] - 17)
   for (const z of [-8, -27]) for (const x of [-0.12, 0, 0.12]) {
-    solid(new THREE.CylinderGeometry(0.02, 0.02, 0.72), 0xf4ead0, GROUND[0] + x, 0.45, GROUND[1] + z)
+    solid(new THREE.CylinderGeometry(0.02, 0.02, 0.72), 0xf4ead0, GROUND[0] + x, low + 0.4, GROUND[1] + z)
   }
-  return { meshes, labels }
+  return { meshes: [...meshes, ...banks], labels }
 }

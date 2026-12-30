@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { ground } from './layout.js'
 import { mat, person, pose } from './models.js'
 import { GROUND, HOOP } from './story.js'
 
@@ -24,8 +25,10 @@ const ball = (r, color) => {
 
 // A game's update(dt, input) returns { win, score, text } when it is over.
 export function hoops({ scene, camera, you, ui }) {
-  const b = ball(0.13, 0xd9702b), [hx, hz] = HOOP.at, [ox, oz] = HOOP.out
-  scene.add(b)
+  const b = ball(0.13, 0xd9702b), [hx, hz] = HOOP.at, [ox, oz] = HOOP.out, floor = ground(HOOP.at), held = new THREE.Group()
+  held.position.y = floor
+  held.add(b)
+  scene.add(held)
   let shot = 0, made = 0, power = null, rise = 1, flight = null
   const spot = () => [hx + ox * SHOTS[shot], hz + oz * SHOTS[shot]]
   const say = () => ui.objective(`Basketball: ${made} in, ${SHOTS.length - shot} shots left. Get ${SHOTS_TO_WIN}.`)
@@ -33,10 +36,10 @@ export function hoops({ scene, camera, you, ui }) {
   return {
     update(dt, input) {
       const d = SHOTS[shot], [x, z] = spot()
-      you.position.set(x, 0.1, z)
+      you.position.set(x, 0.1 + floor, z)
       you.rotation.y = Math.atan2(ox, oz)
-      camera.position.set(x + ox * 3.4 - oz * 1.1, 2.5, z + oz * 3.4 + ox * 1.1)
-      camera.lookAt(hx, 2.5, hz)
+      camera.position.set(x + ox * 3.4 - oz * 1.1, 2.5 + floor, z + oz * 3.4 + ox * 1.1)
+      camera.lookAt(hx, 2.5 + floor, hz)
       if (!flight) {
         b.position.set(x - ox * 0.3, 1.9, z - oz * 0.3)
         pose(you, { armsUp: 2.4 })
@@ -73,18 +76,20 @@ export function hoops({ scene, camera, you, ui }) {
         }
       }
     },
-    end() { scene.remove(b); ui.meter(null) },
+    end() { scene.remove(held); ui.meter(null) },
   }
 }
 
 export function cricket({ scene, camera, you, ui }) {
-  const crease = [GROUND[0], GROUND[1] - 9], from = [GROUND[0], GROUND[1] - 26]
+  const crease = [GROUND[0], GROUND[1] - 9], from = [GROUND[0], GROUND[1] - 26], floor = ground(GROUND), pitch = new THREE.Group()
+  pitch.position.y = floor
   const b = ball(0.09, 0xa52020)
   const bat = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.95, 0.07).translate(0, -0.45, 0), mat(0xe2c48d))
   const bowler = person({ shirt: 0x274c9b })
   bowler.position.set(from[0] + 0.7, 0.1, from[1])
   bowler.rotation.y = Math.PI
-  scene.add(b, bat, bowler)
+  pitch.add(b, bat, bowler)
+  scene.add(pitch)
   let n = 0, runs = 0, t = -1.6, swung = null, hit = null
   const say = () => ui.objective(`Cricket: ${runs} runs, ${BALLS.length - n - (hit ? 1 : 0)} balls left. Get ${RUNS_TO_WIN}.`)
   say()
@@ -92,9 +97,9 @@ export function cricket({ scene, camera, you, ui }) {
     update(dt, input) {
       const flight = BALLS[n]
       t += dt
-      you.position.set(crease[0] - 0.75, 0.1, crease[1])
+      you.position.set(crease[0] - 0.75, 0.1 + floor, crease[1])
       you.rotation.y = -0.5
-      camera.position.set(crease[0] + 0.9, 2.3, crease[1] + 4.6)
+      camera.position.set(crease[0] + 0.9, 2.3 + floor, crease[1] + 4.6)
       ui.prompt(`Press ${ui.actKey} as the ball reaches the bat`)
       if (input.act && t > 0 && swung === null && !hit) swung = t
       const swing = swung === null ? 0 : Math.min(1, (t - swung) / 0.14)
@@ -130,8 +135,8 @@ export function cricket({ scene, camera, you, ui }) {
           say()
         }
       }
-      camera.lookAt(hit?.got ? b.position : new THREE.Vector3(from[0], 1, from[1]))
+      camera.lookAt(hit?.got ? b.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(from[0], 1 + floor, from[1]))
     },
-    end() { scene.remove(b, bat, bowler) },
+    end() { scene.remove(pitch) },
   }
 }

@@ -53,13 +53,13 @@ export function shivaji(b, { walls, face, boxes, sign, scene }) {
       fix(BRICK, at(1.6, 0.2), 11, turn, 3, 22, 0.8)
       for (let f = 1; f < 6; f++) window(at(1.6, 0.6), f * FLOOR + 2, turn, 1.4, 1.5, 1)
       // White frame with a tall window inside it. Thin, because you can walk right up to it
-      fix(GLASS, at(8.6, 0.4), 10, turn, 7, 19, 0.3)
-      for (let y = 2; y < 19; y += 2.1) fix(DARK, at(8.6, 0.6), y, turn, 7, 0.1, 0.2)
-      for (const s of [6.3, 8.6, 10.9]) fix(DARK, at(s, 0.6), 10, turn, 0.1, 19, 0.2)
+      fix(GLASS, at(8.6), 10, turn, 7, 19, 0.15)
+      for (let y = 2; y < 19; y += 2.1) fix(DARK, at(8.6), y, turn, 7, 0.1, 0.25)
+      for (const s of [6.3, 8.6, 10.9]) fix(DARK, at(s), 10, turn, 0.1, 19, 0.25)
       for (const s of [4.6, 12.6]) fix(WHITE, at(s, 0.3), 11, turn, 1.3, 22, 1)
       fix(WHITE, at(8.6, 1.3), 20.6, turn, 9.3, 3, 2.4)
-      fix(STONE, at(8.6, 0.4), 1.5, turn, 3.4, 3, 0.6)
-      fix(DARK, at(8.6, 0.5), 1.3, turn, 2.4, 2.6, 0.6)
+      fix(STONE, at(8.6), 1.5, turn, 3.4, 3, 0.2)
+      fix(DARK, at(8.6), 1.3, turn, 2.4, 2.6, 0.26)
       const name = sign('CHHATRAPATI\nSHIVAJI BLOCK', { w: 7, h: 1.9, color: '#a8281e' }), [x, z] = at(8.6, 2.56)
       name.position.set(x, 20.6, z)
       name.rotation.y = turn

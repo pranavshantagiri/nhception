@@ -90,7 +90,7 @@ export function shivaji(b, { walls, face, boxes, sign, scene }) {
       for (const t of [t0, t1]) fix(WHITE, spot(t, r), y, turnAt(t), 0.25, h + 0.25, 0.7)
     }
     const white = mat(WHITE), brick = face.brick(0xffffff), shell = face.plain(0xffffff)
-    shell.color.setScalar(1.7) // bright silver, as it looks now
+    shell.color.setScalar(1.8) // bright silver, measured from the second README photo
 
     // The ground floor follows the real outline, because that is where you bump into it
     const [mx, mz] = c

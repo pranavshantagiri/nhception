@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { mat } from './models.js'
+import { bose } from './bose.js'
 import { nearest } from './collide.js'
 import { ROOMS } from './rooms.js'
+import { shivaji } from './shivaji.js'
 import { GROUND, HOOP } from './story.js'
 
 const shape = p => new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -48,19 +50,6 @@ const faces = () => ({
     for (const y of [0, 42, 84]) rect('#86a8d2', 172, y, 64, 3)
     rect('#86a8d2', 203, 0, 3, 128)
   }),
-  grey: facade(rect => {
-    rect('#e9e7e1', 0, 0, 256, 128)
-    rect('#85888b', 24, 14, 208, 114)
-    rect('#f1efe9', 38, 28, 180, 64)
-    panes(rect, 44, 34, 168, 52, 4)
-  }),
-  metal: facade(rect => {
-    rect('#666a6f', 0, 0, 256, 128)
-    for (const x of [0, 128]) rect('#7d8186', x, 0, 3, 128)
-    rect('#7d8186', 0, 0, 256, 3)
-    rect('#f1efe9', 60, 26, 136, 70)
-    panes(rect, 68, 34, 120, 54, 3)
-  }),
   plain: facade(rect => {
     rect('#8b8f93', 0, 0, 256, 128)
     for (const x of [0, 64, 128, 192]) rect('#75797d', x, 0, 2, 128)
@@ -71,9 +60,6 @@ const faces = () => ({
     for (let y = 0; y < 128; y += 8) rect('#a85a2b', 0, y, 256, 2)
   }),
 })
-
-// The rounded ends of Shivaji Block: which corners of its outline, and the way the metal shell faces.
-const TOWERS = [{ from: 0, to: 10, out: [-0.97, 0.22] }, { from: 19, to: 30, out: [0.97, -0.22] }]
 
 export function sign(text, { w, h, color = '#fff', back = null, font = '800 100px system-ui, sans-serif' }) {
   const c = document.createElement('canvas'), g = c.getContext('2d')
@@ -159,27 +145,30 @@ export function buildWorld(scene, world) {
   }
   const grow = (p, k) => { const [x, z] = centre(p); return p.map(q => [x + (q[0] - x) * k, z + (q[1] - z) * k]) }
 
+  // Many copies of one shape, drawn in one go
+  const many = (geometry, color, list, place, shadow = true) => {
+    const m = new THREE.InstancedMesh(geometry, mat(color), list.length), o = new THREE.Object3D()
+    list.forEach((item, i) => { o.scale.set(1, 1, 1); place(o, item); o.updateMatrix(); m.setMatrixAt(i, o.matrix) })
+    m.castShadow = shadow
+    m.receiveShadow = true
+    m.frustumCulled = false
+    scene.add(m)
+  }
+  const boxes = (color, list, shadow) => many(new THREE.BoxGeometry(1, 1, 1), color, list, (o, { x, y, z, turn, w, h, d, roll }) => {
+    o.position.set(x, y, z)
+    o.rotation.set(0, turn, roll, 'YXZ')
+    o.scale.set(w, h, d)
+  }, shadow)
+
   const meshes = world.buildings.map(b => {
     const [x, z] = centre(b.p)
     if (b.onCampus && b.name) labels.push(label(scene, b.name, x, b.h + (b.kind === 'temple' ? 7 : b.face === 'grey' ? 8 : 4), z))
     if (b.kind === 'temple') return temple(b)
     if (b.kind === 'kiosk') return kiosk(b)
-    if (b.face === 'grey') for (const t of TOWERS) tower(b.p.slice(t.from, t.to), t.out)
+    if (b.id === 348082914) return bose(b, { walls, boxes, sign, scene })
+    if (b.face === 'grey') return shivaji(b, { walls, face, boxes, sign, scene })
     return walls(b.p, b.h, b.onCampus ? face[b.face ?? 'white'](0xffffff) : face.white(0xb4bcc2), 0, b.onCampus ? 0xd6d3cb : 0xa9afb3)
   })
-
-  function tower(p, [ox, oz]) {
-    walls(grow(p, 1.02), 3.5, mat(0xefece5))
-    walls(grow(p, 1.015), 5, face.brick(0xffffff), 3.5)
-    walls(grow(p, 1.08), 10.5, face.metal(0xffffff), 8.5)
-    walls(grow(p, 1.05), 4, face.white(0xffffff), 19)
-    const [x, z] = centre(p), shell = [] // the tall curved metal shell on the outside
-    for (let a = -1.1; a <= 1.11; a += 0.2) {
-      const dir = Math.atan2(oz, ox) + a
-      shell.push([x + Math.cos(dir) * 12.2, z + Math.sin(dir) * 12.2])
-    }
-    walls([...shell, [x, z]], 17, face.plain(0xffffff), 8)
-  }
 
   function temple(b) {
     const [x, z] = centre(b.p.slice(0, 4)), white = 0xf6f4ee
@@ -244,14 +233,6 @@ export function buildWorld(scene, world) {
     put(sign(name, { w: 3.4, h: 0.6, back: '#232f7a', font: '700 150px system-ui, sans-serif' }), 3.05, 0.35)
   }
 
-  // Many copies of one shape, drawn in one go
-  const many = (geometry, color, list, place) => {
-    const m = new THREE.InstancedMesh(geometry, mat(color), list.length), o = new THREE.Object3D()
-    list.forEach((item, i) => { o.scale.set(1, 1, 1); place(o, item); o.updateMatrix(); m.setMatrixAt(i, o.matrix) })
-    m.castShadow = m.receiveShadow = true
-    m.frustumCulled = false
-    scene.add(m)
-  }
   many(new THREE.BoxGeometry(1, 2, 0.3), 0xe3dfd5, world.walls, (o, [a, b]) => {
     o.position.set((a[0] + b[0]) / 2, 1, (a[1] + b[1]) / 2)
     o.rotation.y = Math.atan2(a[1] - b[1], b[0] - a[0])

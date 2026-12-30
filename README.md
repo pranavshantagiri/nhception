@@ -6,9 +6,9 @@ One Monday at New Horizon College of Engineering, playable in your browser. Get 
 
 ![The campus from above](docs/campus.png)
 
-It works on laptops and phones. Block outlines come from OpenStreetMap, and the main landmarks are modelled after photos: Bose Block and its big sign, Shivaji Block's metal towers, the temple, Patel Block and its court, and Munch.
+It works on laptops and phones. Block outlines come from OpenStreetMap, and everything else is modelled by eye after photos and campus tour videos: the ground levels, the main gate, the red gateway, the paths, every block's front, the court, the sunken sports ground, and Munch.
 
-**Still guesses:** the gate, hostel heights, where trees stand, the exact spot of Munch, the north sides of Bose Block, the back of Shivaji Block and where its front portal stands, and which door leads to the auditorium, classroom and hostel room. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Still guesses:** the north gate, exact heights and distances (they were judged by eye), how tall Swami Vivekananda Block and the two Rani blocks are, the backs of the south blocks, the roofs, where Shivaji Block's front portal stands, and which door leads to the classroom and hostel room. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Run it on your computer
 
@@ -50,7 +50,7 @@ Open the address it prints. To play on a phone on the same Wi-Fi, use the "Netwo
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL](https://opendatacommons.org/licenses/odbl/). That covers `data/osm.json` and `public/world.json`. The code is under the [MIT licence](LICENSE). Two photos by Adarshjnavale on Wikimedia Commons ([one](https://commons.wikimedia.org/wiki/File:NHCE_Campus.jpg), [two](https://commons.wikimedia.org/wiki/File:NHCE_Campus_pic_2.jpg), CC BY-SA 4.0) and pictures on the college website were looked at to model the buildings. None are included here.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL](https://opendatacommons.org/licenses/odbl/). That covers `data/osm.json` and `public/world.json`. The code is under the [MIT licence](LICENSE). Two photos by Adarshjnavale on Wikimedia Commons ([one](https://commons.wikimedia.org/wiki/File:NHCE_Campus.jpg), [two](https://commons.wikimedia.org/wiki/File:NHCE_Campus_pic_2.jpg), CC BY-SA 4.0) pictures on the college website and three campus tour videos on YouTube were looked at to model the buildings. None are included here.
 
 Inspired by [PES Around](https://github.com/sabique-islam/pesaround); no code or models are taken from it.
 

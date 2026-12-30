@@ -5,7 +5,7 @@
 export const GATE = [-52.14, -143.76]
 export const CLASS = [-21, 28.3] // the entrance, in the inner corner of the L
 export const PARKING = [-31, -80]
-export const MUNCH = [115.5, 70]
+export const MUNCH = [43.2, -18.9]
 export const GROUND = [40, -48]
 // The hoop, and the direction from the hoop towards the shooter.
 export const HOOP = { at: [94, 13], out: [-0.86, -0.51] }
@@ -15,16 +15,16 @@ export const PEOPLE = {
   Kabir: { at: [-31, -84], face: PARKING, shirt: 0xe0a526 },
   Meera: { at: [COURT[0] - 1.5, COURT[1] + 2.5], face: COURT, shirt: 0x7a3fa0 },
   Dev: { at: [43, -50], face: GROUND, shirt: 0xf2f2f2 },
-  Anna: { at: [115.5, 72.8], face: MUNCH, shirt: 0x3c7a4e },
+  Anna: { at: [45.1, -16.6], face: MUNCH, shirt: 0x3c7a4e },
 }
 
 export const FOOD = {
   limit: 170,
   pickup: { at: MUNCH, name: 'Munch' },
   drops: [
-    { at: [87, -86], name: 'Rani Chennamma Block' },
+    { at: [84.2, -104.5], name: 'Rani Chennamma Block' },
     { at: [68, 50], name: 'Shaheed Bhagat Singh Block' },
-    { at: [-68, 112], name: 'Hemu Kalani Block' },
+    { at: [-68, 112], name: 'Amar Hemu Kalani Block' },
   ],
 }
 

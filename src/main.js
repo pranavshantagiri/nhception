@@ -5,6 +5,7 @@ import { cutscene } from './cutscene.js'
 import { drive, VEHICLES } from './drive.js'
 import * as games from './games.js'
 import { listen, read } from './input.js'
+import { at, ground, LOW, PAVING } from './layout.js'
 import { buildRoom } from './indoors.js'
 import { person, pose, vehicle } from './models.js'
 import { MODES } from './modes.js'
@@ -81,7 +82,7 @@ function start(world) {
   scene.add(you)
   const stand = (at, face, look) => {
     const p = person(look)
-    p.position.set(at[0], 0.1, at[1])
+    p.position.set(at[0], 0.1 + ground(at), at[1])
     p.rotation.y = facing(at, face)
     scene.add(p)
   }
@@ -101,6 +102,7 @@ function start(world) {
     new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, fog: false }))
   scene.add(beacon)
 
+  const floor = () => room ? 0 : ground(pos) // how high the ground is under you; y is the jump on top
   let pos = GATE, y = 0, vy = 0, yaw = 0, pitch = 0.25, speed = 0, stride = 0, stamina = 1, tired = false, sinceLook = 9
   let riding = null, cut = null, cutDone = null, game = null, food = null, step = null, left = null, story = false, mode = null, down = 0
 
@@ -263,7 +265,7 @@ function start(world) {
     y = Math.max(0, y + vy * dt)
     if (y === 0) vy = 0
     stride += speed * dt * 2.1
-    you.position.set(pos[0], 0.1 + y, pos[1])
+    you.position.set(pos[0], 0.1 + y + floor(), pos[1])
     pose(you, { swing: y ? 0.7 : Math.sin(stride) * Math.min(0.85, speed * 0.13) })
   }
 
@@ -349,7 +351,8 @@ function start(world) {
   pen.setTransform(2, 0, 0, 2, 700, 700)
   const trace = p => { pen.beginPath(); p.forEach(q => pen.lineTo(...q)) }
   trace(world.campus); pen.fillStyle = '#86a85a'; pen.fill()
-  for (const p of world.pitches) { trace(p.p); pen.fillStyle = '#c98f55'; pen.fill() }
+  trace(LOW); pen.fillStyle = '#c98f55'; pen.fill()
+  for (const { colour, p } of PAVING) { trace(p.map(q => at(...q))); pen.fillStyle = `#${colour.toString(16)}`; pen.fill() }
   pen.strokeStyle = '#6b5b4b'; pen.lineWidth = 1
   for (const w of world.walls) { trace(w); pen.stroke() }
   pen.lineCap = pen.lineJoin = 'round'
@@ -379,21 +382,21 @@ function start(world) {
     yaw -= input.lookX * 0.005
     pitch = Math.max(-0.35, Math.min(1.2, pitch + input.lookY * 0.004))
     if (riding && sinceLook > 1) yaw += Math.atan2(Math.sin(riding.heading - yaw), Math.cos(riding.heading - yaw)) * Math.min(1, dt * 4)
-    eye.set(pos[0], 1.9 + y, pos[1])
+    eye.set(pos[0], 1.9 + y + floor(), pos[1])
     back.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     ray.set(eye, back)
     ray.far = riding ? 8 : 6
     const wall = ray.intersectObjects(room ? room.meshes : meshes)[0]
     // 0.35 is less than the gap you keep from a wall, so the camera never ends up inside one
     camera.position.copy(eye).addScaledVector(back, wall ? Math.max(0.35, wall.distance - 0.3) : ray.far)
-    camera.position.y = Math.max(0.4, camera.position.y)
+    camera.position.y = Math.max(0.4 + (room ? 0 : ground([camera.position.x, camera.position.z])), camera.position.y)
     camera.lookAt(eye)
   }
 
   function play(dt, input) {
     if (down > 0) { // flat on the ground, thinking about it
       down -= dt
-      you.position.set(pos[0], 0.3, pos[1])
+      you.position.set(pos[0], 0.3 + floor(), pos[1])
       you.rotation.x = down > 0 ? Math.PI / 2 : 0
       follow(dt, input)
       if (down <= 0) ui.toast('He took nothing. He just felt like it.')
@@ -479,10 +482,12 @@ function start(world) {
     for (const l of labels) l.visible = !cut && !game && !ui.atHome && l.position.distanceTo(camera.position) > 45
     $('map').hidden = !!game || !!room
     if (down <= 0) you.rotation.x = 0
-    if (cut) { you.position.set(pos[0], 0.1, pos[1]); pose(you, {}) }
+    if (cut) { you.position.set(pos[0], 0.1 + floor(), pos[1]); pose(you, {}) }
     for (const v of vehicles) {
-      v.mesh.position.set(v.pos[0], 0.1, v.pos[1])
-      v.mesh.rotation.set(0, v.heading, v === riding ? v.steer * VEHICLES[v.kind].lean * Math.min(1, Math.abs(v.speed) / 8) : 0)
+      const dx = -Math.sin(v.heading) * 0.8, dz = -Math.cos(v.heading) * 0.8 // the nose tips up and down with the slope
+      const front = ground([v.pos[0] + dx, v.pos[1] + dz]), rear = ground([v.pos[0] - dx, v.pos[1] - dz])
+      v.mesh.position.set(v.pos[0], 0.1 + (front + rear) / 2, v.pos[1])
+      v.mesh.rotation.set(Math.atan2(front - rear, 1.6), v.heading, v === riding ? v.steer * VEHICLES[v.kind].lean * Math.min(1, Math.abs(v.speed) / 8) : 0)
     }
     if (riding) {
       you.position.copy(riding.mesh.position).add(back.set(Math.sin(riding.heading) * 0.3, 0, Math.cos(riding.heading) * 0.3))
@@ -491,8 +496,8 @@ function start(world) {
     } else you.rotation.z = 0
     you.visible = riding?.kind !== 'car'
     torch.intensity = mode?.torch ? 90 : 0
-    torch.position.set(pos[0], 1.5, pos[1])
-    torch.target.position.set(pos[0] - Math.sin(you.rotation.y) * 10, 0.6, pos[1] - Math.cos(you.rotation.y) * 10)
+    torch.position.set(pos[0], 1.5 + floor(), pos[1])
+    torch.target.position.set(pos[0] - Math.sin(you.rotation.y) * 10, 0.6 + floor(), pos[1] - Math.cos(you.rotation.y) * 10)
     const c = ui.atHome ? { x: 0, z: 20 } : cut || game ? camera.position : you.position
     sun.target.position.set(c.x, 0, c.z)
     sun.position.set(c.x + light.from[0], light.from[1], c.z + light.from[2])

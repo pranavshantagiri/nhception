@@ -39,7 +39,7 @@ const hoop = (x, z, s) => [ // s: which way it faces
 
 export const ROOMS = [
   {
-    name: 'Library', sure: true, door: [44.2, 84.8], size: [26, 20, 4], wall: 0xf3ead9, floor: 0xe6dccb,
+    name: 'Library', sure: true, door: [32, 88.1], size: [26, 20, 4], wall: 0xf3ead9, floor: 0xe6dccb,
     pieces: [
       // The round desk with its wooden pillar. The gap at the back is for the staff.
       ...times(11, i => {
@@ -66,7 +66,7 @@ export const ROOMS = [
     people: [{ x: 0.2, z: 1.6, turn: Math.PI, shirt: 0xa83a4a }, { x: -5.6, z: -1, turn: 1.6, shirt: 0xe8e2d2 }],
   },
   {
-    name: 'Auditorium', door: [-61.4, 99.8], size: [30, 30, 8], wall: 0x33506e, floor: 0x3b4148,
+    name: 'Auditorium', sure: true, door: [45.8, 84.3], size: [30, 30, 8], wall: 0x33506e, floor: 0x3b4148,
     pieces: [
       { x: 0, z: -12, w: 26, d: 6, h: 1, c: 0x7a4128 },
       { x: 0, z: -14.8, w: 26, d: 0.2, h: 6, y: 1, c: 0x16202c },
@@ -179,7 +179,7 @@ export const ROOMS = [
     people: [{ x: -1, z: -8.3, turn: Math.PI, shirt: 0xf2f2f2 }, { x: 3, z: -6.2, turn: 0, shirt: 0x3c7a4e }],
   },
   {
-    name: 'Hostel room', door: [93.5, 43.6], size: [8, 8, 3.2], wall: 0xc9b6dc, floor: 0xe9e9e6,
+    name: 'Hostel room', door: [76.6, 76.1], size: [8, 8, 3.2], wall: 0xc9b6dc, floor: 0xe9e9e6,
     pieces: [
       { x: 0, z: -3.96, w: 8, d: 0.06, h: 3.2, c: 0xe9b184 },
       // Three beds down the west side, a desk each on the east

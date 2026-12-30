@@ -1,10 +1,11 @@
-// Chhatrapati Shivaji Block, modelled by eye from the two Wikimedia photos credited in the README.
-// Seen in them: the end towers and the front (north) side. A guess: the back, the roof, and the exact place of the front portal.
+// Chhatrapati Shivaji Block, modelled by eye from the two Wikimedia photos credited in the README and three campus tour videos.
+// Seen in them: the end towers, the front (north) side and the lower floors of the back. A guess: the roof and the exact place of the front portal.
 import { block, nearest } from './collide.js'
 import { mat } from './models.js'
+import { TERRACE } from './layout.js'
 import { byDoor, DARK, edge, GLASS, parts, WHITE } from './parts.js'
 
-const GREY = 0x7d8186, STONE = 0x3a3c40, BRICK = 0xb5652f
+const GREY = 0x7d8186, STONE = 0x3a3c40, WOOD = 0x90704c, YELLOW = 0xe0a528
 const FLOOR = 3.5
 
 // Which corners of the outline are each tower, and the way its metal shell faces.
@@ -42,24 +43,35 @@ export function shivaji(b, { walls, face, boxes, sign, scene }) {
     const { len, turn, at } = edge(a, e)
     const from = slots ? 6 : portal ? 14 : 0
     const n = Math.max(1, Math.round((len - from) / 7)), bay = (len - from) / n
-    fix(GREY, at((from + len) / 2, 0.1), FLOOR * 3, turn, len - from - 1.2, FLOOR * 4, 0.4)
+    fix(GREY, at((from + len) / 2, 0.1), 12.6, turn, len - from - 1.2, 10, 0.4)
+    fix(WOOD, at((from + len) / 2), 3.75, turn, len - from, 7.5, 0.3)
+    for (let y = 0.5; y < 7.5; y += 0.5) fix(0x775b3b, at((from + len) / 2), y, turn, len - from, 0.04, 0.32)
     for (let i = 0; i < n; i++) {
       const mid = at(from + bay * (i + 0.5), 0.3)
       const door = byDoor(mid, bay / 2 + 2) // leave room for a way in
-      for (let f = door ? 1 : 0; f < 6; f++) window(mid, f * FLOOR + 2, turn, bay * 0.7, 1.6, 4)
+      for (let f = 2; f < 6; f++) window(mid, f * FLOOR + 2, turn, bay * 0.7, 1.6, 4)
+      if (!door) for (const o of [-1.5, -0.5, 0.5, 1.5]) window(at(from + bay * (i + 0.5) + o * bay * 0.2, 0.1), 4.7, turn, bay * 0.12, 4, 1, 0.16) // tall slim windows
+      for (const o of [0.08, 0.92]) fix(YELLOW, at(from + bay * (i + o), 0.3), 7.3, turn, 0.18, 0.5, 1)
     }
     if (slots) for (const s of [1.4, 3, 4.6]) window(at(s, 0.1), 11, turn, 0.6, 15, 1, 0.12)
     if (portal) {
-      fix(BRICK, at(1.6, 0.2), 11, turn, 3, 22, 0.8)
+      fix(WOOD, at(1.6, 0.2), 11, turn, 3, 22, 0.8)
       for (let f = 1; f < 6; f++) window(at(1.6, 0.6), f * FLOOR + 2, turn, 1.4, 1.5, 1)
       // White frame with a tall window inside it. Thin, because you can walk right up to it
       fix(GLASS, at(8.6), 10, turn, 7, 19, 0.15)
       for (let y = 2; y < 19; y += 2.1) fix(DARK, at(8.6), y, turn, 7, 0.1, 0.25)
       for (const s of [6.3, 8.6, 10.9]) fix(DARK, at(s), 10, turn, 0.1, 19, 0.25)
-      for (const s of [4.6, 12.6]) fix(WHITE, at(s, 0.3), 11, turn, 1.3, 22, 1)
+      for (const [s, lean] of [[4.6, 0.06], [12.6, -0.06]]) fix(WHITE, at(s, 0.3), 11, turn, 1.3, 22, 1, lean) // they lean apart
       fix(WHITE, at(8.6, 1.3), 20.6, turn, 9.3, 3, 2.4)
-      fix(STONE, at(8.6), 1.5, turn, 3.4, 3, 0.2)
-      fix(DARK, at(8.6), 1.3, turn, 2.4, 2.6, 0.26)
+      const up = TERRACE.height
+      fix(DARK, at(8.6), up + 1.5, turn, 7, 3, 0.3)
+      for (const s of [5.9, 11.3]) fix(WHITE, at(s), up + 1.5, turn, 0.6, 3, 0.6)
+      fix(STONE, at(8.6), up + 1.5, turn, 3.6, 3, 0.5)
+      fix(GLASS, at(8.6), up + 1.25, turn, 2.6, 2.5, 0.56)
+      for (let i = -3; i <= 3; i++) { // a curved dark band over the door
+        fix(STONE, at(8.6 + i), 6.4, turn, 1.02, 3, 3 - i * i * 0.2)
+        fix(GREY, at(8.6 + i), 6.4, turn, 1.02, 0.05, 3.04 - i * i * 0.2)
+      }
       const name = sign('CHHATRAPATI\nSHIVAJI BLOCK', { w: 7, h: 1.9, color: '#a8281e' }), [x, z] = at(8.6, 2.56)
       name.position.set(x, 20.6, z)
       name.rotation.y = turn

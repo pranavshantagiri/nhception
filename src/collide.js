@@ -1,3 +1,5 @@
+import { ground, SOLIDS } from './layout.js'
+
 export function inside([x, z], poly) {
   let hit = false
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -26,14 +28,15 @@ export const block = (p, h) => {
   const x = p.map(q => q[0]), z = p.map(q => q[1])
   return { p, h, box: [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)] }
 }
-// Everything you can bump into: buildings, the campus wall and tree trunks.
+// Everything you can bump into: buildings, the campus wall, tree trunks and whatever else stands about outside.
 export const solids = world => [
+  ...SOLIDS.map(s => block(s.p, s.h)),
   ...world.buildings.map(b => ({ ...b, ...block(b.p, b.h) })),
   ...world.walls.map(([[ax, az], [bx, bz]]) => {
     const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len * 0.15, nz = (bx - ax) / len * 0.15
-    return block([[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]], 2)
+    return block([[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]], 2 + ground([(ax + bx) / 2, (az + bz) / 2]))
   }),
-  ...world.trees.map(([x, z]) => block([[x - 0.25, z - 0.25], [x + 0.25, z - 0.25], [x + 0.25, z + 0.25], [x - 0.25, z + 0.25]], 3)),
+  ...world.trees.map(([x, z]) => block([[x - 0.25, z - 0.25], [x + 0.25, z - 0.25], [x + 0.25, z + 0.25], [x - 0.25, z + 0.25]], 3 + ground([x, z]))),
 ]
 
 export const RADIUS = 0.5

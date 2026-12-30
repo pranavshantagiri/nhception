@@ -1,5 +1,6 @@
 // Students going about their day, and Reddy Anna's gangs.
 import * as THREE from 'three'
+import { ground } from './layout.js'
 import { walkTo } from './nav.js'
 
 const STUDENTS = 28, GANGS = 4, GOONS = 5
@@ -56,7 +57,7 @@ export function crowd(scene, nav) {
   function draw(withGangs) {
     all.forEach((p, i) => {
       const hidden = !withGangs && i >= students.length, swing = Math.sin(p.stride) * Math.min(0.85, p.speed * 0.16)
-      root.makeRotationY(p.heading).scale(size.setScalar(p.size)).setPosition(p.pos[0], 0.1, p.pos[1])
+      root.makeRotationY(p.heading).scale(size.setScalar(p.size)).setPosition(p.pos[0], 0.1 + ground(p.pos), p.pos[1])
       PARTS.forEach(([, x, y, z, paint, side], k) => {
         if (hidden || paint(p) === undefined) return meshes[k].setMatrixAt(i, none)
         part.makeRotationX(side ? side * swing : 0).setPosition(x, y, z)

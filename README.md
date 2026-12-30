@@ -8,7 +8,7 @@ One Monday at New Horizon College of Engineering, playable in your browser. Get 
 
 It works on laptops and phones. Block outlines come from OpenStreetMap, and the main landmarks are modelled after photos: Bose Block and its big sign, Shivaji Block's metal towers, the temple, Patel Block and its court, and Munch.
 
-**Still guesses:** the gate, hostel heights, where trees stand, the exact spot of Munch, the back of Shivaji Block and where its front portal stands, and which door leads to the auditorium, classroom and hostel room. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Still guesses:** the gate, hostel heights, where trees stand, the exact spot of Munch, the north sides of Bose Block, the back of Shivaji Block and where its front portal stands, and which door leads to the auditorium, classroom and hostel room. If you study here, you can help fix that. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Run it on your computer
 

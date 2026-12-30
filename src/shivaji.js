@@ -2,9 +2,9 @@
 // Seen in them: the end towers and the front (north) side. A guess: the back, the roof, and the exact place of the front portal.
 import { block, nearest } from './collide.js'
 import { mat } from './models.js'
-import { ROOMS } from './rooms.js'
+import { byDoor, DARK, edge, GLASS, parts, WHITE } from './parts.js'
 
-const WHITE = 0xf1efe9, GREY = 0x7d8186, GLASS = 0x5f7f93, DARK = 0x2b3238, STONE = 0x3a3c40, BRICK = 0xb5652f
+const GREY = 0x7d8186, STONE = 0x3a3c40, BRICK = 0xb5652f
 const FLOOR = 3.5
 
 // Which corners of the outline are each tower, and the way its metal shell faces.
@@ -20,16 +20,8 @@ const BACK = [
   { a: [1.5, 82.37], b: [-17.69, 87.26] },
 ]
 
-// kit: the shape helpers from world.js. Every box goes into one list per colour, so the block costs few draw calls.
 export function shivaji(b, { walls, face, boxes, sign, scene }) {
-  const lists = new Map()
-  const put = (color, [x, z], y, turn, w, h, d) => {
-    if (!lists.has(color)) lists.set(color, [])
-    lists.get(color).push({ x, y, z, turn, w, h, d })
-  }
-
-  // The same, but on a wall: sunk half a metre in, so a camera pushed against the wall never sees its back.
-  const fix = (color, [x, z], y, turn, w, h, d) => put(color, [x - Math.sin(turn) * 0.5, z - Math.cos(turn) * 0.5], y, turn, w, h, d + 1)
+  const { put, fix, parapet, draw } = parts(boxes)
 
   // A window in a flat wall: a glass pane, a frame that sticks out round it, and bars.
   function window(at, y, turn, w, h, bars, frame = 0.22) {
@@ -47,15 +39,13 @@ export function shivaji(b, { walls, face, boxes, sign, scene }) {
   }
 
   function side({ a, b: e, portal, slots }) {
-    const len = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = (e[0] - a[0]) / len, uz = (e[1] - a[1]) / len
-    const turn = Math.atan2(uz, -ux) // the outside is on the left when going from a to b
-    const at = (s, off = 0) => [a[0] + ux * s + uz * off, a[1] + uz * s - ux * off]
+    const { len, turn, at } = edge(a, e)
     const from = slots ? 6 : portal ? 14 : 0
     const n = Math.max(1, Math.round((len - from) / 7)), bay = (len - from) / n
     fix(GREY, at((from + len) / 2, 0.1), FLOOR * 3, turn, len - from - 1.2, FLOOR * 4, 0.4)
     for (let i = 0; i < n; i++) {
       const mid = at(from + bay * (i + 0.5), 0.3)
-      const door = ROOMS.some(r => Math.hypot(r.door[0] - mid[0], r.door[1] - mid[1]) < bay / 2 + 2) // leave room for a way in
+      const door = byDoor(mid, bay / 2 + 2) // leave room for a way in
       for (let f = door ? 1 : 0; f < 6; f++) window(mid, f * FLOOR + 2, turn, bay * 0.7, 1.6, 4)
     }
     if (slots) for (const s of [1.4, 3, 4.6]) window(at(s, 0.1), 11, turn, 0.6, 15, 1, 0.12)
@@ -133,14 +123,11 @@ export function shivaji(b, { walls, face, boxes, sign, scene }) {
   const body = walls(b.p, b.h, mat(WHITE))
   for (const s of [...FRONT, ...BACK]) side(s)
   for (const t of TOWERS) tower(t)
-  b.p.slice(1).forEach((q, i) => { // low wall round the roof
-    const a = b.p[i]
-    put(WHITE, [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], b.h + 0.4, Math.atan2(a[1] - q[1], q[0] - a[0]), Math.hypot(q[0] - a[0], q[1] - a[1]) + 0.3, 0.9, 0.3)
-  })
+  parapet(b)
   for (const [x, z] of [[-62, 88], [-30, 80]]) {
     put(WHITE, [x, z], b.h + 1.5, 0.22, 6, 3, 4.5)
     for (const o of [5, 7.2]) put(DARK, [x + o, z - o * 0.22], b.h + 1, 0.22, 1.6, 2, 1.6)
   }
-  for (const [color, list] of lists) boxes(color, list)
+  draw()
   return body
 }

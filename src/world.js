@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mat } from './models.js'
+import { bose } from './bose.js'
 import { nearest } from './collide.js'
 import { ROOMS } from './rooms.js'
 import { shivaji } from './shivaji.js'
@@ -145,24 +146,26 @@ export function buildWorld(scene, world) {
   const grow = (p, k) => { const [x, z] = centre(p); return p.map(q => [x + (q[0] - x) * k, z + (q[1] - z) * k]) }
 
   // Many copies of one shape, drawn in one go
-  const many = (geometry, color, list, place) => {
+  const many = (geometry, color, list, place, shadow = true) => {
     const m = new THREE.InstancedMesh(geometry, mat(color), list.length), o = new THREE.Object3D()
     list.forEach((item, i) => { o.scale.set(1, 1, 1); place(o, item); o.updateMatrix(); m.setMatrixAt(i, o.matrix) })
-    m.castShadow = m.receiveShadow = true
+    m.castShadow = shadow
+    m.receiveShadow = true
     m.frustumCulled = false
     scene.add(m)
   }
-  const boxes = (color, list) => many(new THREE.BoxGeometry(1, 1, 1), color, list, (o, { x, y, z, turn, w, h, d }) => {
+  const boxes = (color, list, shadow) => many(new THREE.BoxGeometry(1, 1, 1), color, list, (o, { x, y, z, turn, w, h, d, roll }) => {
     o.position.set(x, y, z)
-    o.rotation.y = turn
+    o.rotation.set(0, turn, roll, 'YXZ')
     o.scale.set(w, h, d)
-  })
+  }, shadow)
 
   const meshes = world.buildings.map(b => {
     const [x, z] = centre(b.p)
     if (b.onCampus && b.name) labels.push(label(scene, b.name, x, b.h + (b.kind === 'temple' ? 7 : b.face === 'grey' ? 8 : 4), z))
     if (b.kind === 'temple') return temple(b)
     if (b.kind === 'kiosk') return kiosk(b)
+    if (b.id === 348082914) return bose(b, { walls, boxes, sign, scene })
     if (b.face === 'grey') return shivaji(b, { walls, face, boxes, sign, scene })
     return walls(b.p, b.h, b.onCampus ? face[b.face ?? 'white'](0xffffff) : face.white(0xb4bcc2), 0, b.onCampus ? 0xd6d3cb : 0xa9afb3)
   })

@@ -384,7 +384,8 @@ function start(world) {
     ray.set(eye, back)
     ray.far = riding ? 8 : 6
     const wall = ray.intersectObjects(room ? room.meshes : meshes)[0]
-    camera.position.copy(eye).addScaledVector(back, wall ? Math.max(0.6, wall.distance - 0.3) : ray.far)
+    // 0.35 is less than the gap you keep from a wall, so the camera never ends up inside one
+    camera.position.copy(eye).addScaledVector(back, wall ? Math.max(0.35, wall.distance - 0.3) : ray.far)
     camera.position.y = Math.max(0.4, camera.position.y)
     camera.lookAt(eye)
   }
